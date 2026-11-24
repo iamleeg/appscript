@@ -18,6 +18,7 @@
 
 #import <XCTest/XCTest.h>
 #import <AppScript/ASRuntimeInstaller.h>
+#import <AppScript/ASLoader.h>
 #import <AppScript/ASASTNode.h>
 #import <AppScript/ASClassDefinitionNode.h>
 #import <AppScript/ASCategoryDefinitionNode.h>
@@ -1248,6 +1249,91 @@ static ASClassDefinitionNode *classWithProtocols(NSString *className,
             XCTAssertEqualObjects(returned, (@[@"a", @"b"]));
         }
     }
+}
+
+// ---------------------------------------------------------------------------
+// Script membership (asu-79x.20): isScriptDefinedClass: and scriptImplementsSelector:
+// ---------------------------------------------------------------------------
+
+/// Loads AppScript source with a fresh loader.
+- (void)loadScriptSource:(NSString *)source {
+    NSError *error;
+    XCTAssertTrue([[[ASLoader alloc] init] loadScriptFromString:source error:&error], @"%@", error);
+}
+
+/// A script class with an instance method `title` and a class method `build`.
+- (NSString *)loadScriptClassWithSuperclass:(NSString *)superclass {
+    NSString *name = uniqueClassName(@"ASTestMember");
+    [self loadScriptSource:[NSString stringWithFormat:
+        @"@class %@ : %@\n\n- title {\n    return @\"x\"\n}\n\n+ build {\n    return self\n}\n\n@end\n", name, superclass]];
+    return name;
+}
+
+- (void)test_isScriptDefinedClass_isYESForAClassAScriptDefined {
+    XCTAssertTrue([ASRuntimeInstaller isScriptDefinedClass:NSClassFromString([self loadScriptClassWithSuperclass:@"NSObject"])]);
+}
+
+- (void)test_isScriptDefinedClass_isNOForFrameworkClasses_evenAfterACategory {
+    NSString *selector = uniqueClassName(@"asMemberCategoryMethod");
+    [self loadScriptSource:[NSString stringWithFormat:
+        @"@category NSString (%@)\n\n- %@ {\n    return self\n}\n\n@end\n", uniqueClassName(@"Extras"), selector]];
+    XCTAssertFalse([ASRuntimeInstaller isScriptDefinedClass:[NSString class]], @"a category doesn't make the class script-defined");
+    XCTAssertFalse([ASRuntimeInstaller isScriptDefinedClass:[NSObject class]]);
+}
+
+- (void)test_isScriptDefinedClass_isNOForNil {
+    XCTAssertFalse([ASRuntimeInstaller isScriptDefinedClass:Nil]);
+}
+
+- (void)test_scriptImplementsSelector_isYESForMethodsOfAScriptClass {
+    Class cls = NSClassFromString([self loadScriptClassWithSuperclass:@"NSObject"]);
+    XCTAssertTrue([ASRuntimeInstaller scriptImplementsSelector:@"title" onClass:cls isClassMethod:NO]);
+    XCTAssertFalse([ASRuntimeInstaller scriptImplementsSelector:@"noSuchMethodAnywhere" onClass:cls isClassMethod:NO]);
+}
+
+- (void)test_scriptImplementsSelector_isYESForACategoryMethodOnAFrameworkClass_butNOForNativeOnes {
+    NSString *selector = uniqueClassName(@"asMemberSlug");
+    [self loadScriptSource:[NSString stringWithFormat:
+        @"@category NSString (%@)\n\n- %@ {\n    return self\n}\n\n@end\n", uniqueClassName(@"Extras"), selector]];
+    XCTAssertTrue([ASRuntimeInstaller scriptImplementsSelector:selector onClass:[NSString class] isClassMethod:NO]);
+    XCTAssertFalse([ASRuntimeInstaller scriptImplementsSelector:@"uppercaseString" onClass:[NSString class] isClassMethod:NO],
+                   @"a method the framework implements isn't script code");
+}
+
+- (void)test_scriptImplementsSelector_looksOnlyAtTheClassItself_notItsSuperclasses {
+    NSString *parent = [self loadScriptClassWithSuperclass:@"NSObject"];
+    NSString *child = [self loadScriptClassWithSuperclass:parent];
+    XCTAssertTrue([ASRuntimeInstaller scriptImplementsSelector:@"title" onClass:NSClassFromString(parent) isClassMethod:NO]);
+    // The child defines its own title, so ask about a method only the parent has.
+    NSString *only = uniqueClassName(@"asMemberOnlyOnParent");
+    [self loadScriptSource:[NSString stringWithFormat:@"@category %@ (%@)\n\n- %@ {\n    return @\"p\"\n}\n\n@end\n",
+                            parent, uniqueClassName(@"Extra"), only]];
+    XCTAssertTrue([ASRuntimeInstaller scriptImplementsSelector:only onClass:NSClassFromString(parent) isClassMethod:NO]);
+    XCTAssertFalse([ASRuntimeInstaller scriptImplementsSelector:only onClass:NSClassFromString(child) isClassMethod:NO],
+                   @"the child inherits it; it doesn't implement it");
+}
+
+- (void)test_scriptImplementsSelector_tellsClassMethodsFromInstanceMethods {
+    Class cls = NSClassFromString([self loadScriptClassWithSuperclass:@"NSObject"]);
+    XCTAssertTrue([ASRuntimeInstaller scriptImplementsSelector:@"build" onClass:cls isClassMethod:YES]);
+    XCTAssertFalse([ASRuntimeInstaller scriptImplementsSelector:@"build" onClass:cls isClassMethod:NO]);
+    XCTAssertTrue([ASRuntimeInstaller scriptImplementsSelector:@"title" onClass:cls isClassMethod:NO]);
+    XCTAssertFalse([ASRuntimeInstaller scriptImplementsSelector:@"title" onClass:cls isClassMethod:YES]);
+}
+
+- (void)test_scriptImplementsSelector_countsMethodsInstalledByALaterScript {
+    NSString *name = [self loadScriptClassWithSuperclass:@"NSObject"];
+    NSString *added = uniqueClassName(@"asMemberAddedLater");
+    XCTAssertFalse([ASRuntimeInstaller scriptImplementsSelector:added onClass:NSClassFromString(name) isClassMethod:NO]);
+    [self loadScriptSource:[NSString stringWithFormat:@"@category %@ (%@)\n\n- %@ {\n    return @\"patched\"\n}\n\n@end\n",
+                            name, uniqueClassName(@"Patch"), added]];
+    XCTAssertTrue([ASRuntimeInstaller scriptImplementsSelector:added onClass:NSClassFromString(name) isClassMethod:NO],
+                  @"a patch loaded later is script code");
+}
+
+- (void)test_scriptImplementsSelector_isNOForNilClassOrEmptySelector {
+    XCTAssertFalse([ASRuntimeInstaller scriptImplementsSelector:@"title" onClass:Nil isClassMethod:NO]);
+    XCTAssertFalse([ASRuntimeInstaller scriptImplementsSelector:@"" onClass:[NSString class] isClassMethod:NO]);
 }
 
 @end

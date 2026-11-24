@@ -338,12 +338,17 @@ static ASASTNode *ASReturn(ASASTNode *value) {
     self.handler.disposition = ASExceptionDispositionRetry;
     NSUInteger before = [ASRetryTracker deallocCount];
     [ASRetryTracker failNext:failures];
+    // The out parameter is written outside the pool, from a strong local, as the analyzer
+    // asks. The value is held only when the caller wants it: the callers that pass NULL
+    // count deallocs, so nothing else may keep the object alive past the pool.
+    id returned = nil;
     @autoreleasepool {
         NSException *caught = nil;
         id value = [self run:body receiver:[[NSObject alloc] init] exception:&caught];
         XCTAssertNil(caught);
-        if (result) *result = value;
+        if (result) returned = value;
     }
+    if (result) *result = returned;
     [ASRetryTracker failNext:0];
     return [ASRetryTracker deallocCount] - before;
 }

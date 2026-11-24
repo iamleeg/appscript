@@ -89,6 +89,32 @@ typedef NS_ENUM(NSInteger, ASRuntimeInstallerErrorCode) {
 /// The returned array is a snapshot; it does not update if further scripts are loaded.
 + (NSArray<Class> *)registeredClasses;
 
+/// Whether a class definition in an AppScript script created `cls`.
+///
+/// This is `YES` for the classes in ``registeredClasses`` and `NO` for every other class:
+/// a framework class that scripts have only added categories to is not script-defined,
+/// and neither is `Nil`.
++ (BOOL)isScriptDefinedClass:(nullable Class)cls;
+
+/// Whether AppScript scripts installed `selector` on exactly `cls`, as an instance method
+/// or, when `isClassMethod` is `YES`, as a class method.
+///
+/// Only `cls` itself counts, not its superclasses. The result is `YES` for the methods of
+/// a script-defined class, for methods that a category added to or replaced on a class (including a
+/// framework class), and for methods installed by a script loaded later, such as a patch.
+/// It is `NO` for a method the class inherits or implements natively, and for `Nil`.
+///
+/// ASAnalyst uses this, with ``isScriptDefinedClass:``, to allow a patch to change only
+/// methods that scripts define.
+///
+/// - Parameters:
+///   - selector: The selector, such as `title` or `initWithTitle:`.
+///   - cls: The class to ask about.
+///   - isClassMethod: `YES` to ask about a class method, `NO` for an instance method.
++ (BOOL)scriptImplementsSelector:(NSString *)selector
+                         onClass:(nullable Class)cls
+                   isClassMethod:(BOOL)isClassMethod;
+
 /// Looks up the `ASMethodNode` for a given selector in the AppScript method maps
 /// installed on `startClass` and its superclasses.
 ///

@@ -572,6 +572,29 @@ static void ASAddMatchingProtocolsToClass(Class cls) {
     return [result copy];
 }
 
++ (BOOL)isScriptDefinedClass:(Class)cls {
+    if (cls == Nil) {
+        return NO;
+    }
+    NSValue *value = [NSValue valueWithNonretainedObject:cls];
+    __block BOOL found = NO;
+    dispatch_sync(ASRegisteredClassesQueue, ^{
+        found = [ASRegisteredClassValues containsObject:value];
+    });
+    return found;
+}
+
++ (BOOL)scriptImplementsSelector:(NSString *)selector onClass:(Class)cls isClassMethod:(BOOL)isClassMethod {
+    if (cls == Nil || selector.length == 0) {
+        return NO;
+    }
+    // Associated objects aren't inherited, so this is cls's own map. The installer keeps
+    // class and instance methods in the same map, so the node says which this one is.
+    NSDictionary<NSString *, ASMethodNode *> *map = objc_getAssociatedObject(cls, &ASMethodMapKey);
+    ASMethodNode *node = map[selector];
+    return node != nil && node.isClassMethod == isClassMethod;
+}
+
 // ---------------------------------------------------------------------------
 // Init
 // ---------------------------------------------------------------------------
