@@ -654,7 +654,7 @@ static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount);
             }
             outBuffers[i] = buffer;
             [inv setArgument:&buffer atIndex:(NSInteger)(i + 2)];
-        } else if ([ASBlockTrampoline isScriptBlock:arg] && ASArgumentIsBlock(sig, i)) {
+        } else if (arg != nil && [ASBlockTrampoline isScriptBlock:arg] && ASArgumentIsBlock(sig, i)) {
             // A script block for a block parameter: pass it as is, or wrapped in a block with the C
             // signature the method will call it with.
             id blockArgument = [self blockArgumentForScriptBlock:arg
