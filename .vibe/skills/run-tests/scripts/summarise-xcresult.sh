@@ -2,6 +2,10 @@
 # Prints the counts and failure messages from an xcresult bundle, then deletes older bundles of the
 # same kind. Usage: summarise-xcresult.sh <bundle>, where the bundle is named <kind>-<UTC stamp>.xcresult.
 # Exit status 0 only if the bundle is readable, has tests, and none failed (adr/0022).
+#
+# Per-configuration counts are read from devicesAndConfigurations so that a run restricted to one
+# test-plan configuration (e.g. -only-test-configuration ASan) is visibly different from a run
+# that executed all configurations (asu-efj).
 
 KEEP=3
 BUNDLE=$1
@@ -24,9 +28,20 @@ if summary is None:
     sys.exit(1)
 passed, failed = summary.get("passedTests", 0), summary.get("failedTests", 0)
 skipped, total = summary.get("skippedTests", 0), summary.get("totalTestCount", 0)
-print("%s: passed=%d failed=%d skipped=%d total=%d" % (name, passed, failed, skipped, total))
+
+# Per-configuration breakdown from devicesAndConfigurations (asu-efj).
+configs = summary.get("devicesAndConfigurations", [])
+if configs:
+    parts = []
+    for dc in configs:
+        cfg = dc.get("testPlanConfiguration", {}).get("configurationName", "(default)")
+        p, f, s = dc.get("passedTests", 0), dc.get("failedTests", 0), dc.get("skippedTests", 0)
+        parts.append("%s: passed=%d failed=%d skipped=%d" % (cfg, p, f, s))
+    print("%s: %s | total-unique=%d" % (name, "; ".join(parts), total))
+else:
+    print("%s: passed=%d failed=%d skipped=%d total=%d" % (name, passed, failed, skipped, total))
+
 def messages(node):
-    # A test plan with several configurations nests the failure messages under a configuration node.
     found = []
     for kid in node.get("children", []):
         if kid.get("nodeType") == "Failure Message":
