@@ -436,6 +436,115 @@ id album = [albumsByTitle objectForKey: title]
 
 Inside the runtime, AppScript `nil` is represented by the `ASNull` singleton, which overrides `isNil` to return `@YES`. A `nil` returned from a message send is treated as AppScript `nil` even when it is used directly as the receiver of another message, so `[[albumsByTitle objectForKey: title] isNil]` works without first storing the result in a variable. Scripts should use `isNil` rather than testing for the `ASNull` class directly.
 
+#### Control flow patterns and pitfalls
+
+These patterns emerged from implementing nested data structures (tree traversal, validation flows) in ResearchBuddy:
+
+**`do:while:` test blocks return the loop variable, not a boolean expression.** The `while:` test block should `return` the loop variable itself — the loop continues while the value is non-`nil`:
+
+```appscript
+// Correct: return the loop variable
+id enumerator = [folders objectEnumerator]
+id folder = [enumerator nextObject]
+[self do:^{
+    [self processFolder: folder]
+    folder = [enumerator nextObject]
+} while:^{
+    return folder
+}]
+
+// Wrong: wrapping in isNil/not changes the return type and breaks the loop
+[self do:^{
+    ...
+} while:^{
+    return [[folder isNil] not]  // don't do this
+}]
+```
+
+**`return` inside an `ifTrue:`/`ifFalse:` block returns from the block, not the enclosing method.** This means early-return validation patterns don't work as they would in Objective-C. Use nested conditionals instead:
+
+```appscript
+// Wrong: the return exits only the block; execution continues to endSheet:
+- validateAndSubmit: sender {
+    [[name isEqualToString:@""] ifTrue:^{
+        [errorLabel setStringValue:@"Required."]
+        return self  // only exits the block!
+    }]
+    [window endSheet:panel]  // still runs — bug!
+    return self
+}
+
+// Correct: nest the success path inside ifFalse:
+- validateAndSubmit: sender {
+    id isBlank = [name isEqualToString:@""]
+    [isBlank ifTrue:^{
+        [errorLabel setStringValue:@"Required."]
+    } ifFalse:^{
+        [window endSheet:panel returnCode:[ASAppKit NSModalResponseOK]]
+    }]
+    return self
+}
+```
+
+The same applies to `do:` blocks — assign to an outer variable rather than `return`ing from inside the block:
+
+```appscript
+// Correct: assign to outer variable, return after the loop
+- findFolderNamed: name {
+    id found = nil
+    id enumerator = [[self folders] objectEnumerator]
+    id folder = [enumerator nextObject]
+    [self do:^{
+        id match = [self folderNamed:name inFolder:folder]
+        [[match isNil] ifFalse:^{
+            found = match
+        }]
+        folder = [enumerator nextObject]
+    } while:^{
+        return folder
+    }]
+    return found
+}
+```
+
+**Comparing numbers uses `compare:` with `NSOrdered*` constants.** There are no `isLessThan:` or `numberLessThan:` convenience methods. Use `compare:` and test the result against the `ASFoundation` proxy constants:
+
+```appscript
+id comparison = [index compare:subfolderCount]
+id isAscending = [comparison isEqual:[ASFoundation NSOrderedAscending]]
+[isAscending ifTrue:^{
+    return [subfolders objectAtIndex:index]
+} ifFalse:^{
+    id paperIndex = [index numberBySubtracting:subfolderCount]
+    return [papers objectAtIndex:paperIndex]
+}]
+```
+
+**Boolean return values are `NSNumber` objects.** AppScript boxes `YES`/`NO` as `NSNumber`. When Objective-C test code calls an AppScript method that logically returns `BOOL`, the test protocol must declare the return type as `id` (not `BOOL`) and unbox the result — declaring `BOOL` causes the runtime to read the `NSNumber` pointer as a `BOOL`, producing garbage:
+
+```objc
+// Test protocol — declare id, not BOOL:
+@protocol PaperFolder <NSObject>
+- (id)hasSubfolderNamed:(NSString *)name;  // returns NSNumber
+@end
+
+// Test assertion — unbox explicitly:
+static inline BOOL RBScriptBOOL(id number) {
+    return [number boolValue];
+}
+XCTAssertTrue(RBScriptBOOL([folder hasSubfolderNamed:@"Physics"]));
+```
+
+**Use bare `YES`/`NO` literals, not `@YES`/`@NO`.** The `@` prefix on BOOL literals causes a runtime crash. Bare `YES` and `NO` are automatically boxed:
+
+```appscript
+id found = NO        // correct
+[matches ifTrue:^{
+    found = YES      // correct
+}]
+// id found = @NO    // crashes at runtime — don't use @ prefix on BOOLs
+```
+
 ### Unary minus
 
 AppScript does not provide C-style unary minus. To negate a number, send the `negated` message to an `NSNumber`:
