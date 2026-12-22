@@ -742,6 +742,14 @@ static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount);
         // AppScript forwarding stub in the superclass chain.
         IMP imp = method_getImplementation(foundMethod);
         [self invokeInvocation:inv usingIMP:imp messageNode:node context:ctx];
+    } else if ([ASBlockTrampoline isBlock:receiver] && foundMethod != NULL) {
+        // CoreFoundation's -[NSInvocation invoke] treats any NSBlock target as a
+        // block invocation (jumping to block->invoke with _cmd in the first argument
+        // register) rather than sending inv.selector. Dispatching through the resolved
+        // method's IMP delivers Objective-C messages (e.g. -isNil, -copy, -description)
+        // to the block object without invoking its body (asu-9yg).
+        IMP imp = method_getImplementation(foundMethod);
+        [self invokeInvocation:inv usingIMP:imp messageNode:node context:ctx];
     } else {
         [self invokeInvocation:inv usingIMP:NULL messageNode:node context:ctx];
     }

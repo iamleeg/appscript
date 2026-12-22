@@ -573,4 +573,60 @@ static NSString * const ASTestDispatchXML =
     XCTAssertEqualObjects(raised.userInfo[ASErrorMessageCodeKey], @(ASErrorCodeValueConversionFailed));
 }
 
+// ---------------------------------------------------------------------------
+// Sending Objective-C messages to block objects (asu-9yg).
+// CoreFoundation's -[NSInvocation invoke] hijacks NSBlock targets as block
+// calls; AppScript must still deliver NSObject messages (e.g. -isNil, -copy,
+// -description) to blocks without invoking the block body.
+// ---------------------------------------------------------------------------
+
+- (void)test_sendingIsNilToScriptBlocks_returnsNoWithoutInvokingBlock {
+    id result = [self resultOfRunning:
+        @"    id calls = [NSMutableArray array]\n"
+        @"    id b0 = ^{\n"
+        @"        [calls addObject:@\"b0\"]\n"
+        @"        return YES\n"
+        @"    }\n"
+        @"    id b1 = ^(x) {\n"
+        @"        [calls addObject:x]\n"
+        @"        return x\n"
+        @"    }\n"
+        @"    id b2 = ^(x y) {\n"
+        @"        [calls addObject:x]\n"
+        @"        return y\n"
+        @"    }\n"
+        @"    id empty = nil\n"
+        @"    return @[[b0 isNil], [b1 isNil], [b2 isNil], [empty isNil], calls]"];
+    XCTAssertEqualObjects(result, (@[@NO, @NO, @NO, @YES, @[]]),
+                          @"-isNil on script blocks of any arity must return NO without running the block");
+}
+
+- (void)test_sendingIsNilToNativeBlock_returnsNoWithoutInvokingBlock {
+    __block BOOL invoked = NO;
+    id<ASTestBlockScript> script = [self scriptWithMethods:
+        @"- runWith:handler {\n    return [handler isNil]\n}" conformingToProtocol:YES];
+
+    id result = [script runWith:^(NSInteger code) {
+        (void)code;
+        invoked = YES;
+    }];
+
+    XCTAssertEqualObjects(result, @NO);
+    XCTAssertFalse(invoked, @"sending -isNil to a native block must not invoke the block body");
+}
+
+- (void)test_sendingNSObjectMessagesToScriptBlock_worksAndLeavesBlockCallable {
+    id result = [self resultOfRunning:
+        @"    id b = ^(x) {\n"
+        @"        return [x stringByAppendingString:@\"!\"]\n"
+        @"    }\n"
+        @"    id desc = [b description]\n"
+        @"    id eqSelf = [b isEqual:b]\n"
+        @"    id isObj = [b isKindOfClass:[NSObject class]]\n"
+        @"    id copied = [b copy]\n"
+        @"    id out = [copied value:@\"ok\"]\n"
+        @"    return @[[desc isKindOfClass:[NSString class]], eqSelf, isObj, out]"];
+    XCTAssertEqualObjects(result, (@[@YES, @YES, @YES, @"ok!"]));
+}
+
 @end

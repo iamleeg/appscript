@@ -233,7 +233,7 @@ static void ASBlockClosureHandler(ffi_cif *cif, void *ret, void **args, void *us
 }
 
 + (BOOL)isBlock:(nullable id)object {
-    if (object == nil) {
+    if (object == nil || class_isMetaClass(object_getClass(object))) {
         return NO;
     }
     if ([self isScriptBlock:object]) {
