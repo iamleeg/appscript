@@ -20,6 +20,7 @@
 #import <AppScript/ASBridgeSupportParser.h>
 #import <AppScript/ASBridgeSupportInstaller.h>
 #import <AppScript/ASBridgeSupportDocument.h>
+#import <TargetConditionals.h>
 #import <dlfcn.h>
 
 NSString * const ASBridgeSupportLoadingErrorDomain = @"ASBridgeSupportLoadingErrorDomain";
@@ -61,15 +62,20 @@ NSString * const ASBridgeSupportLoadingErrorDomain = @"ASBridgeSupportLoadingErr
         return NO;
     }
 
+#if !TARGET_OS_IPHONE
     // --- Load companion dylib (if present) ---
     // Inline C functions (e.g. NSMakeRect, NSMakeSize) have symbols only in the
     // companion .dylib alongside the .bridgesupport file, not in the framework
     // binary itself.  dlopen it so dlsym() can resolve those symbols at install time.
+    // Skipped on iOS: companion dylibs are not bundled with iOS apps and dlopen
+    // of arbitrary paths is restricted. Constants and functions resolve via
+    // dlsym(RTLD_DEFAULT) from already-loaded system frameworks instead.
     NSURL *companionDylibURL = [[bridgeSupportURL URLByDeletingPathExtension]
                                     URLByAppendingPathExtension:@"dylib"];
     if ([[NSFileManager defaultManager] fileExistsAtPath:companionDylibURL.path]) {
         dlopen(companionDylibURL.path.UTF8String, RTLD_GLOBAL | RTLD_NODELETE);
     }
+#endif
 
     // --- Parse ---
     ASBridgeSupportParser *parser = [[ASBridgeSupportParser alloc] init];
