@@ -31,14 +31,21 @@ NSString * const ASBridgeSupportLoadingErrorDomain = @"ASBridgeSupportLoadingErr
     // --- Locate the BridgeSupport file ---
     NSURL *bridgeSupportURL = nil;
 
+    // 0. Try the main app bundle first (for iOS apps that bundle pre-thinned
+    //    .bridgesupport files at build time).
+    bridgeSupportURL = [[NSBundle mainBundle] URLForResource:frameworkName
+                                              withExtension:@"bridgesupport"];
+
     // 1. Try the system framework bundle.
-    NSString *frameworkPath = [NSString stringWithFormat:
-        @"/System/Library/Frameworks/%@.framework", frameworkName];
-    NSBundle *frameworkBundle = [NSBundle bundleWithPath:frameworkPath];
-    if (frameworkBundle != nil) {
-        bridgeSupportURL = [frameworkBundle URLForResource:frameworkName
-                                            withExtension:@"bridgesupport"
-                                             subdirectory:@"BridgeSupport"];
+    if (bridgeSupportURL == nil) {
+        NSString *frameworkPath = [NSString stringWithFormat:
+            @"/System/Library/Frameworks/%@.framework", frameworkName];
+        NSBundle *frameworkBundle = [NSBundle bundleWithPath:frameworkPath];
+        if (frameworkBundle != nil) {
+            bridgeSupportURL = [frameworkBundle URLForResource:frameworkName
+                                                withExtension:@"bridgesupport"
+                                                 subdirectory:@"BridgeSupport"];
+        }
     }
 
     // 2. Fallback: system-wide BridgeSupport directory.
