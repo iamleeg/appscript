@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// ImplicitVars.appscript — Implicit variable integration test
+// Copyright (C) 2026 Graham Lee
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published
+// by the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+@class ImplicitVars : NSObject
+
+- checkCmd {
+    // _cmd is the current selector as a string, implicitly in scope.
+    return _cmd
+}
+
+@end
+
+@class ImplicitVarsTest : ASTestCase
+
+- runTests {
+    // self is the receiver; verify it is the expected class.
+    id selfClassCheck = [self isKindOfClass:[ImplicitVarsTest class]]
+
+    // _cmd is the current selector string.
+    id iv = [ImplicitVars new]
+    id cmdResult = [iv checkCmd]
+
+    id result = [NSMutableArray array]
+    [result addObject:selfClassCheck]
+    [result addObject:cmdResult]
+    return result
+}
+
+@end

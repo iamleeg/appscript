@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// BridgeSupportParser.appscript — BridgeSupport parser integration test
+// Copyright (C) 2026 Graham Lee
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published
+// by the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+@class BridgeSupportParserTest : ASTestCase
+
+- runTests {
+    id parser = [ASBridgeSupportParser new]
+    id url = [[NSBundle mainBundle] URLForResource:@"TestBridgeSupport" withExtension:@"bridgesupport"]
+    id doc = [parser parseURL:url]
+
+    // 2 non-variadic functions (sin, cos) + 1 variadic (NSLog) = 3 total
+    id functionCount = [[doc functions] count]
+    // 1 constant (NSFoundationVersionNumber)
+    id constantCount = [[doc constants] count]
+    // 2 enums (NSASCIIStringEncoding, NSNotFound; NSUTFStringEncoding is ignored)
+    id enumCount = [[doc enumerations] count]
+
+    // Lookup by name
+    id sinFunc = [doc functionNamed:@"sin"]
+    id sinName = [sinFunc name]
+    id versionConst = [doc constantNamed:@"NSFoundationVersionNumber"]
+    id piType = [versionConst typeEncoding]
+    id asciiEnum = [doc enumerationNamed:@"NSASCIIStringEncoding"]
+    id asciiValue = [asciiEnum value]
+
+    id result = [NSMutableArray array]
+    [result addObject:functionCount]
+    [result addObject:constantCount]
+    [result addObject:enumCount]
+    [result addObject:sinName]
+    [result addObject:piType]
+    [result addObject:asciiValue]
+    return result
+}
+
+@end
