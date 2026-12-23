@@ -35,7 +35,9 @@
 #define HAVE_ALLOCA_H 1
 
 /* Define if your compiler supports pointer authentication. */
-/* #undef HAVE_ARM64E_PTRAUTH */
+#if defined(__arm64e__)
+#define HAVE_ARM64E_PTRAUTH 1
+#endif
 
 /* Define if your assembler supports .cfi_* directives. */
 #define HAVE_AS_CFI_PSEUDO_OP 1
