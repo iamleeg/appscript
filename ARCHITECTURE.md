@@ -215,7 +215,7 @@ id sorted = [@[@"b", @"a", @"c"] sortedArrayUsingComparator:^(a b) {
 }]
 ```
 
-**Limits.** BridgeSupport isn't available on GNUstep, so only the built-in helpers accept blocks there. Block wrappers are built on 64-bit platforms only, and they patch the block's `invoke` pointer, so they don't support arm64e processes (pointer authentication).
+**Limits.** BridgeSupport isn't available on GNUstep, so only the built-in helpers accept blocks there. Block wrappers are built on 64-bit platforms only. On arm64e, the wrapper's `invoke` pointer is signed with a Pointer Authentication Code (IA key, diversity 0) before being written to the block, matching the signing the block runtime expects.
 
 #### Calling blocks
 

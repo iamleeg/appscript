@@ -27,6 +27,19 @@
 #include <ffi.h>
 #include <stdlib.h>
 
+// On arm64e, function pointers stored in memory must be signed with a Pointer Authentication
+// Code. The block runtime authenticates the invoke pointer when calling it, so a wrapper
+// whose invoke slot holds an unsigned pointer crashes. Sign with the same key and diversity
+// the compiler uses for block invoke functions (IA key, diversity 0). On all other
+// architectures this is a no-op.
+#if __arm64e__
+#include <ptrauth.h>
+#define AS_SIGN_INVOKE_POINTER(ptr) \
+    ptrauth_sign_unauthenticated(ptr, ptrauth_key_process_independent_code, 0)
+#else
+#define AS_SIGN_INVOKE_POINTER(ptr) (ptr)
+#endif
+
 NSString * const ASBlockTrampolineErrorDomain = @"ASBlockTrampolineErrorDomain";
 const NSInteger ASBlockTrampolineErrorUnsupportedType = 1;
 const NSInteger ASBlockTrampolineErrorWrongArgumentCount = 2;
@@ -519,7 +532,7 @@ static void ASFreeStructFfiTypes(NSArray<NSValue *> *structs) {
     // closure's code, which finds the context at the first capture slot (see ASBlockCaptureOffset).
     void (^prototype)(void) = ^{ (void)context; };
     id wrapper = [prototype copy];
-    *(void **)((char *)(__bridge void *)wrapper + ASBlockInvokeOffset) = closureInfo->code;
+    *(void **)((char *)(__bridge void *)wrapper + ASBlockInvokeOffset) = AS_SIGN_INVOKE_POINTER(closureInfo->code);
     return wrapper;
 }
 
