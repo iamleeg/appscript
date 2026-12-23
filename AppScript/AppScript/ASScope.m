@@ -33,15 +33,15 @@
 }
 
 - (nullable id)valueForName:(NSString *)name {
-    id value = _bindings[name];
-    if (value != nil) {
-        return value;
+    ASScope *scope = self;
+    while (scope != nil) {
+        id value = scope->_bindings[name];
+        if (value != nil) {
+            return value;
+        }
+        scope = scope->_enclosingScope;
     }
-    // ASNull is the sentinel meaning "nil was explicitly set in this scope frame"
-    if ([_bindings objectForKey:name] != nil) {
-        return [ASNull null];
-    }
-    return [_enclosingScope valueForName:name];
+    return nil;
 }
 
 - (void)setValue:(nullable id)value forName:(NSString *)name {
@@ -53,22 +53,30 @@
 }
 
 - (BOOL)updateValue:(nullable id)value forName:(NSString *)name {
-    if ([self hasNameLocally:name]) {
-        [self setValue:value forName:name];
-        return YES;
+    ASScope *scope = self;
+    while (scope != nil) {
+        if (scope->_bindings[name] != nil) {
+            [scope setValue:value forName:name];
+            return YES;
+        }
+        scope = scope->_enclosingScope;
     }
-    return [_enclosingScope updateValue:value forName:name];
+    return NO;
 }
 
 - (BOOL)hasName:(NSString *)name {
-    if ([self hasNameLocally:name]) {
-        return YES;
+    ASScope *scope = self;
+    while (scope != nil) {
+        if (scope->_bindings[name] != nil) {
+            return YES;
+        }
+        scope = scope->_enclosingScope;
     }
-    return [_enclosingScope hasName:name];
+    return NO;
 }
 
 - (BOOL)hasNameLocally:(NSString *)name {
-    return [_bindings objectForKey:name] != nil;
+    return _bindings[name] != nil;
 }
 
 - (NSDictionary<NSString *, id> *)allVisibleBindings {

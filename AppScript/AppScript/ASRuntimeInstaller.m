@@ -28,6 +28,11 @@
 
 #import <objc/runtime.h>
 #import <objc/message.h>
+#ifdef __APPLE__
+#import <os/lock.h>
+#else
+#import <pthread.h>
+#endif
 #if __has_include(<objc/objc-arc.h>)
 #import <objc/objc-arc.h>   // GNUstep's libobjc2 declares the ARC entry points here.
 #else
@@ -68,6 +73,49 @@ static char ASScriptPathKey;
 
 // Key for the per-class ASInterpreter reference.
 static char ASInterpreterKey;
+
+// Key for the per-class cached NSMethodSignature table (selector string -> NSMethodSignature).
+static char ASMethodSigCacheKey;
+
+#ifdef __APPLE__
+static os_unfair_lock ASMethodSigCacheLock = OS_UNFAIR_LOCK_INIT;
+static os_unfair_lock ASProtocolListCacheLock = OS_UNFAIR_LOCK_INIT;
+#else
+static pthread_mutex_t ASMethodSigCacheLock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_mutex_t ASProtocolListCacheLock = PTHREAD_MUTEX_INITIALIZER;
+#endif
+
+static inline void ASLockSigCache(void) {
+#ifdef __APPLE__
+    os_unfair_lock_lock(&ASMethodSigCacheLock);
+#else
+    pthread_mutex_lock(&ASMethodSigCacheLock);
+#endif
+}
+
+static inline void ASUnlockSigCache(void) {
+#ifdef __APPLE__
+    os_unfair_lock_unlock(&ASMethodSigCacheLock);
+#else
+    pthread_mutex_unlock(&ASMethodSigCacheLock);
+#endif
+}
+
+static inline void ASLockProtocolCache(void) {
+#ifdef __APPLE__
+    os_unfair_lock_lock(&ASProtocolListCacheLock);
+#else
+    pthread_mutex_lock(&ASProtocolListCacheLock);
+#endif
+}
+
+static inline void ASUnlockProtocolCache(void) {
+#ifdef __APPLE__
+    os_unfair_lock_unlock(&ASProtocolListCacheLock);
+#else
+    pthread_mutex_unlock(&ASProtocolListCacheLock);
+#endif
+}
 
 // ---------------------------------------------------------------------------
 // Global property-key store
@@ -378,6 +426,16 @@ static NSMethodSignature *ASMethodSignatureForSelectorIMP(id self, SEL _cmd, SEL
     Class cls = isClassDispatch ? (Class)self : object_getClass(self);
     NSString *selectorString = NSStringFromSelector(selector);
 
+    // Fast path: check per-class signature cache first.
+    ASLockSigCache();
+    NSMutableDictionary<NSString *, NSMethodSignature *> *sigCache =
+        objc_getAssociatedObject(cls, &ASMethodSigCacheKey);
+    NSMethodSignature *cachedSig = sigCache[selectorString];
+    ASUnlockSigCache();
+    if (cachedSig != nil) {
+        return cachedSig;
+    }
+
     // Walk the class hierarchy to find which class installed this method.
     Class methodClass = ASFindMethodMapClassForSelector(cls, selectorString);
 
@@ -398,18 +456,28 @@ static NSMethodSignature *ASMethodSignatureForSelectorIMP(id self, SEL _cmd, SEL
     // NSTableViewDelegate declares tableView:viewForTableColumn:row: with an
     // NSInteger row parameter). Using the real signature ensures ASBoxer correctly
     // boxes/unboxes primitive parameters rather than misreading them as object pointers.
-    NSMethodSignature *protocolSig = ASProtocolMethodSignatureForSelector(cls, selector);
-    if (protocolSig != nil) {
-        return protocolSig;
+    NSMethodSignature *resolvedSig = ASProtocolMethodSignatureForSelector(cls, selector);
+    if (resolvedSig == nil) {
+        NSDictionary<NSString *, ASMethodNode *> *methodMap =
+            objc_getAssociatedObject(methodClass, &ASMethodMapKey);
+        ASMethodNode *methodNode = methodMap[selectorString];
+        NSUInteger paramCount = methodNode.parameterNames.count;
+        const char *encoding = ASTypeEncodingForParamCount(paramCount);
+        resolvedSig = [NSMethodSignature signatureWithObjCTypes:encoding];
     }
 
-    NSDictionary<NSString *, ASMethodNode *> *methodMap =
-        objc_getAssociatedObject(methodClass, &ASMethodMapKey);
-    ASMethodNode *methodNode = methodMap[selectorString];
-
-    NSUInteger paramCount = methodNode.parameterNames.count;
-    const char *encoding = ASTypeEncodingForParamCount(paramCount);
-    return [NSMethodSignature signatureWithObjCTypes:encoding];
+    if (resolvedSig != nil) {
+        ASLockSigCache();
+        NSMutableDictionary<NSString *, NSMethodSignature *> *cache =
+            objc_getAssociatedObject(cls, &ASMethodSigCacheKey);
+        if (cache == nil) {
+            cache = [NSMutableDictionary dictionary];
+            objc_setAssociatedObject(cls, &ASMethodSigCacheKey, cache, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        }
+        cache[selectorString] = resolvedSig;
+        ASUnlockSigCache();
+    }
+    return resolvedSig;
 }
 
 // ---------------------------------------------------------------------------
@@ -444,49 +512,169 @@ static NSString * ASPropertyKeyForClassAndName(NSString *className, NSString *pr
 // matching them for every class is misleading).
 // ---------------------------------------------------------------------------
 
-static void ASAddMatchingProtocolsToClass(Class cls) {
+typedef struct {
+    Protocol * __unsafe_unretained protocol;
+    SEL *requiredSelectors;
+    unsigned int count;
+} ASCachedProtocolInfo;
+
+static ASCachedProtocolInfo *ASCachedProtocols = NULL;
+static unsigned int ASCachedProtocolEntryCount = 0;
+static unsigned int ASLastTotalProtocolCount = 0;
+
+static void ASRefreshCachedProtocolsLocked(void) {
     unsigned int totalProtocolCount = 0;
     Protocol * __unsafe_unretained *allProtocols = objc_copyProtocolList(&totalProtocolCount);
     if (allProtocols == NULL) {
         return;
     }
+    if (totalProtocolCount == ASLastTotalProtocolCount && ASCachedProtocols != NULL) {
+        free(allProtocols);
+        return;
+    }
 
+    if (ASCachedProtocols != NULL) {
+        for (unsigned int i = 0; i < ASCachedProtocolEntryCount; i++) {
+            free(ASCachedProtocols[i].requiredSelectors);
+        }
+        free(ASCachedProtocols);
+        ASCachedProtocols = NULL;
+        ASCachedProtocolEntryCount = 0;
+    }
+
+    ASCachedProtocols = (ASCachedProtocolInfo *)calloc(totalProtocolCount, sizeof(ASCachedProtocolInfo));
+    unsigned int validCount = 0;
     for (unsigned int i = 0; i < totalProtocolCount; i++) {
         Protocol *proto = allProtocols[i];
-
-        // Skip if already conforms.
-        if (class_conformsToProtocol(cls, proto)) {
-            continue;
-        }
-
-        // Get required instance methods.
         unsigned int methodCount = 0;
         struct objc_method_description *methods =
             protocol_copyMethodDescriptionList(proto, YES, YES, &methodCount);
-
-        // Skip protocols with no required instance methods.
         if (methodCount == 0) {
             if (methods) free(methods);
             continue;
         }
-
-        // Check whether every required method selector is present on cls.
-        BOOL allPresent = YES;
+        SEL *sels = (SEL *)malloc(sizeof(SEL) * methodCount);
         for (unsigned int j = 0; j < methodCount; j++) {
-            SEL sel = methods[j].name;
-            if (class_getInstanceMethod(cls, sel) == NULL) {
+            sels[j] = methods[j].name;
+        }
+        free(methods);
+        ASCachedProtocols[validCount].protocol = proto;
+        ASCachedProtocols[validCount].requiredSelectors = sels;
+        ASCachedProtocols[validCount].count = methodCount;
+        validCount++;
+    }
+    ASCachedProtocolEntryCount = validCount;
+    ASLastTotalProtocolCount = totalProtocolCount;
+    free(allProtocols);
+}
+
+// Simple open-addressed pointer hash set for SEL lookup (100% portable, lock-free).
+typedef struct {
+    SEL *slots;
+    NSUInteger capacity;
+    NSUInteger count;
+} ASSelectorSet;
+
+static void ASSelectorSetInit(ASSelectorSet *set, NSUInteger initialCapacity) {
+    NSUInteger cap = 64;
+    while (cap < initialCapacity) cap <<= 1;
+    set->slots = (SEL *)calloc(cap, sizeof(SEL));
+    set->capacity = cap;
+    set->count = 0;
+}
+
+static void ASSelectorSetFree(ASSelectorSet *set) {
+    free(set->slots);
+    set->slots = NULL;
+    set->capacity = 0;
+    set->count = 0;
+}
+
+static inline NSUInteger ASSelectorHash(SEL sel, NSUInteger mask) {
+    uintptr_t h = (uintptr_t)sel;
+    h ^= (h >> 16);
+    h *= (uintptr_t)0x45d9f3bUL;
+    h ^= (h >> 16);
+    return (NSUInteger)(h & mask);
+}
+
+static void ASSelectorSetInsert(ASSelectorSet *set, SEL sel) {
+    if (sel == NULL) return;
+    if ((set->count + 1) * 2 > set->capacity) {
+        NSUInteger newCap = set->capacity << 1;
+        SEL *newSlots = (SEL *)calloc(newCap, sizeof(SEL));
+        NSUInteger newMask = newCap - 1;
+        for (NSUInteger i = 0; i < set->capacity; i++) {
+            SEL existing = set->slots[i];
+            if (existing != NULL) {
+                NSUInteger idx = ASSelectorHash(existing, newMask);
+                while (newSlots[idx] != NULL) {
+                    idx = (idx + 1) & newMask;
+                }
+                newSlots[idx] = existing;
+            }
+        }
+        free(set->slots);
+        set->slots = newSlots;
+        set->capacity = newCap;
+    }
+    NSUInteger mask = set->capacity - 1;
+    NSUInteger idx = ASSelectorHash(sel, mask);
+    while (set->slots[idx] != NULL) {
+        if (set->slots[idx] == sel) {
+            return;
+        }
+        idx = (idx + 1) & mask;
+    }
+    set->slots[idx] = sel;
+    set->count++;
+}
+
+static inline BOOL ASSelectorSetContains(const ASSelectorSet *set, SEL sel) {
+    if (sel == NULL || set->capacity == 0) return NO;
+    NSUInteger mask = set->capacity - 1;
+    NSUInteger idx = ASSelectorHash(sel, mask);
+    while (set->slots[idx] != NULL) {
+        if (set->slots[idx] == sel) {
+            return YES;
+        }
+        idx = (idx + 1) & mask;
+    }
+    return NO;
+}
+
+static void ASAddMatchingProtocolsToClass(Class cls) {
+    // Collect all instance selectors on cls and its superclass chain once into a pointer set.
+    ASSelectorSet selSet;
+    ASSelectorSetInit(&selSet, 256);
+    for (Class cursor = cls; cursor != Nil; cursor = class_getSuperclass(cursor)) {
+        unsigned int mCount = 0;
+        Method *methods = class_copyMethodList(cursor, &mCount);
+        for (unsigned int i = 0; i < mCount; i++) {
+            ASSelectorSetInsert(&selSet, method_getName(methods[i]));
+        }
+        if (methods) free(methods);
+    }
+
+    ASLockProtocolCache();
+    ASRefreshCachedProtocolsLocked();
+
+    for (unsigned int i = 0; i < ASCachedProtocolEntryCount; i++) {
+        ASCachedProtocolInfo *info = &ASCachedProtocols[i];
+        BOOL allPresent = YES;
+        for (unsigned int j = 0; j < info->count; j++) {
+            if (!ASSelectorSetContains(&selSet, info->requiredSelectors[j])) {
                 allPresent = NO;
                 break;
             }
         }
-        free(methods);
-
-        if (allPresent) {
-            class_addProtocol(cls, proto);
+        if (allPresent && !class_conformsToProtocol(cls, info->protocol)) {
+            class_addProtocol(cls, info->protocol);
         }
     }
 
-    free(allProtocols);
+    ASUnlockProtocolCache();
+    ASSelectorSetFree(&selSet);
 }
 
 // ---------------------------------------------------------------------------
@@ -515,6 +703,16 @@ static void ASAddMatchingProtocolsToClass(Class cls) {
 + (nullable ASMethodNode *)appScriptMethodNodeForSuperDispatch:(Class)startClass
                                                       selector:(NSString *)selectorString
                                                  definingClass:(Class _Nullable * _Nullable)outDefiningClass {
+    return [self appScriptMethodNodeForDirectDispatch:startClass
+                                             selector:selectorString
+                                        definingClass:outDefiningClass
+                                           scriptPath:NULL];
+}
+
++ (nullable ASMethodNode *)appScriptMethodNodeForDirectDispatch:(Class)startClass
+                                                       selector:(NSString *)selectorString
+                                                  definingClass:(Class _Nullable * _Nullable)outDefiningClass
+                                                     scriptPath:(NSString * _Nullable * _Nullable)outScriptPath {
     Class methodClass = ASFindMethodMapClassForSelector(startClass, selectorString);
     if (methodClass == Nil) {
         return nil;
@@ -523,6 +721,9 @@ static void ASAddMatchingProtocolsToClass(Class cls) {
     ASMethodNode *methodNode = map[selectorString];
     if (outDefiningClass != NULL) {
         *outDefiningClass = methodClass;
+    }
+    if (outScriptPath != NULL) {
+        *outScriptPath = objc_getAssociatedObject(methodClass, &ASScriptPathKey);
     }
     return methodNode;
 }
@@ -852,10 +1053,14 @@ static void ASAddMatchingProtocolsToClass(Class cls) {
         class_replaceMethod(existingClass, sel, (IMP)_objc_msgForward, encoding);
     }
 
-    // Update the method map associated object.
+    // Update the method map associated object and invalidate cached method signatures.
     objc_setAssociatedObject(existingClass, &ASMethodMapKey,
                              [methodMap copy],
                              OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    ASLockSigCache();
+    NSMutableDictionary *sigCache = objc_getAssociatedObject(existingClass, &ASMethodSigCacheKey);
+    [sigCache removeAllObjects];
+    ASUnlockSigCache();
 
     // Auto-conform to matching protocols, but only for AppScript-registered classes.
     // Avoid mutating conformance on arbitrary Cocoa classes.

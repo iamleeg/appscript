@@ -22,6 +22,7 @@
 #import <AppScript/ASNull.h>
 #import <AppScript/ASOutObject.h>
 #import <objc/runtime.h>
+#import <objc/message.h>
 #if __has_include(<objc/objc-arc.h>)
 #import <objc/objc-arc.h>   // GNUstep's libobjc2 declares objc_retain here.
 #else
@@ -58,13 +59,17 @@ OBJC_EXPORT id _Nullable objc_retain(id _Nullable value);
 @interface ASExecutionContext : NSObject
 
 @property (nonatomic, strong) ASScope *currentScope;
-@property (nonatomic, strong) NSMutableSet<NSString *> *weakNames;
-@property (nonatomic, strong) NSMutableSet<NSString *> *constantNames;
+@property (nonatomic, strong, nullable) NSMutableSet<NSString *> *weakNames;
+@property (nonatomic, strong, nullable) NSMutableSet<NSString *> *constantNames;
 @property (nonatomic, strong, nullable) NSString *scriptPath;
 
 /// The Objective-C class that statically defines the currently-executing method.
 /// Used to resolve `super` sends: dispatch starts from [definingClass superclass].
 @property (nonatomic, strong, nullable) Class definingClass;
+
+/// Enclosing receiver & selector cached once per method frame for lazy block frame names.
+@property (nonatomic, strong, nullable) id enclosingReceiver;
+@property (nonatomic, copy, nullable) NSString *enclosingSelector;
 
 /// YES once a return statement has been executed.
 @property (nonatomic) BOOL didReturn;
@@ -93,8 +98,6 @@ OBJC_EXPORT id _Nullable objc_retain(id _Nullable value);
         _currentScope = scope;
         _definingClass = definingClass;
         _scriptPath = scriptPath;
-        _weakNames = [NSMutableSet set];
-        _constantNames = [NSMutableSet set];
         _didReturn = NO;
         _returnValue = nil;
     }
@@ -109,11 +112,17 @@ OBJC_EXPORT id _Nullable objc_retain(id _Nullable value);
 
 /// A snapshot of one active AppScript call frame, used to build the call-stack
 /// section of an error report.
-@interface ASCallFrame : NSObject
+@interface ASCallFrame : NSObject {
+    NSString *_frameName;
+}
 
 /// Synthesised display name: `-[ClassName selector:]` for methods,
-/// `[ClassName method:]__blockN` for blocks.
+/// `[ClassName method:]__blockN` for blocks. Lazily formatted on access.
 @property (nonatomic, copy) NSString *frameName;
+@property (nonatomic, strong, nullable) id receiver;
+@property (nonatomic, copy, nullable) NSString *selectorName;
+@property (nonatomic) BOOL isBlockFrame;
+@property (nonatomic) NSUInteger blockIndex;
 
 /// Declared parameter names, parallel to `arguments`.
 @property (nonatomic, copy) NSArray<NSString *> *parameterNames;
@@ -130,7 +139,27 @@ OBJC_EXPORT id _Nullable objc_retain(id _Nullable value);
 
 @end
 
+static NSString *ASClassNameForObject(id obj);
+
 @implementation ASCallFrame
+
+- (NSString *)frameName {
+    if (_frameName == nil) {
+        if (_isBlockFrame) {
+            NSString *enclosingClass = _receiver ? ASClassNameForObject(_receiver) : @"<unknown>";
+            NSString *enclosingSel = _selectorName ?: @"<unknown>";
+            _frameName = [NSString stringWithFormat:@"[%@ %@]__block%lu",
+                          enclosingClass, enclosingSel, (unsigned long)_blockIndex];
+        } else {
+            BOOL receiverIsClass = _receiver && class_isMetaClass(object_getClass(_receiver));
+            NSString *className = ASClassNameForObject(_receiver);
+            NSString *prefix = receiverIsClass ? @"+" : @"-";
+            _frameName = [NSString stringWithFormat:@"%@[%@ %@]", prefix, className, _selectorName ?: @""];
+        }
+    }
+    return _frameName;
+}
+
 @end
 
 // ---------------------------------------------------------------------------
@@ -204,11 +233,13 @@ NSString *const ASErrorHybridCallStackKey  = @"ASErrorHybridCallStack";
                     parentScope:(ASScope *)parentScope
                    definingClass:(nullable Class)definingClass
                      scriptPath:(NSString *)scriptPath
-                      weakNames:(NSMutableSet<NSString *> *)weakNames
-                  constantNames:(NSMutableSet<NSString *> *)constantNames
+                      weakNames:(nullable NSMutableSet<NSString *> *)weakNames
+                  constantNames:(nullable NSMutableSet<NSString *> *)constantNames
                       arguments:(NSArray *)arguments
                      paramNames:(NSArray<NSString *> *)paramNames
-                      frameName:(NSString *)frameName;
+              enclosingReceiver:(nullable id)enclosingReceiver
+              enclosingSelector:(nullable NSString *)enclosingSelector
+                     blockIndex:(NSUInteger)blockIndex;
 
 /// Private variant of the public `evaluateMethodBody:withReceiver:...` entry
 /// point. Accepts an additional `callSiteNode` used to record which line in the
@@ -290,12 +321,10 @@ static ASLoggingExceptionHandler *ASDefaultExceptionHandler = nil;
                    parameterNames:(NSArray<NSString *> *)parameterNames
                        scriptPath:(NSString *)scriptPath
                      callSiteNode:(nullable ASASTNode *)callSiteNode {
-    // Build the call frame for this invocation.
-    BOOL receiverIsClass = receiver && class_isMetaClass(object_getClass(receiver));
-    NSString *className = ASClassNameForObject(receiver);
-    NSString *prefix = receiverIsClass ? @"+" : @"-";
+    // Build the call frame for this invocation (frameName formatted lazily on error).
     ASCallFrame *frame = [[ASCallFrame alloc] init];
-    frame.frameName      = [NSString stringWithFormat:@"%@[%@ %@]", prefix, className, selector];
+    frame.receiver       = receiver;
+    frame.selectorName   = selector;
     frame.parameterNames = parameterNames;
     frame.arguments      = arguments;
     frame.scriptPath     = scriptPath;
@@ -323,6 +352,8 @@ static ASLoggingExceptionHandler *ASDefaultExceptionHandler = nil;
         ASExecutionContext *ctx = [[ASExecutionContext alloc] initWithScope:rootScope
                                                               definingClass:definingClass
                                                                 scriptPath:scriptPath];
+        ctx.enclosingReceiver = receiver;
+        ctx.enclosingSelector = selector;
 
         // Execute body statements in order.
         for (ASASTNode *statement in body) {
@@ -362,9 +393,15 @@ static ASLoggingExceptionHandler *ASDefaultExceptionHandler = nil;
         }
         [ctx.currentScope setValue:value forName:decl.variableName];
         if (decl.isWeak) {
+            if (ctx.weakNames == nil) {
+                ctx.weakNames = [NSMutableSet set];
+            }
             [ctx.weakNames addObject:decl.variableName];
         }
         if (decl.isConstant) {
+            if (ctx.constantNames == nil) {
+                ctx.constantNames = [NSMutableSet set];
+            }
             [ctx.constantNames addObject:decl.variableName];
         }
         return;
@@ -372,7 +409,7 @@ static ASLoggingExceptionHandler *ASDefaultExceptionHandler = nil;
 
     if ([node isKindOfClass:[ASAssignmentNode class]]) {
         ASAssignmentNode *assign = (ASAssignmentNode *)node;
-        if ([ctx.constantNames containsObject:assign.variableName]) {
+        if (ctx.constantNames != nil && [ctx.constantNames containsObject:assign.variableName]) {
             [self reportError:[NSString stringWithFormat:
                                @"Cannot reassign constant '%@'", assign.variableName]
                           code:ASErrorCodeCannotReassignConstant
@@ -506,19 +543,27 @@ static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount);
         }
     }
 
-    // Build selector from parts.
-    SEL sel = NSSelectorFromString(node.selector);
+    // Use cached SEL from the AST node (avoids rebuilding selector string per send).
+    SEL sel = node.cachedSEL;
 
     // Evaluate argument expressions.
     NSArray<ASASTNode *> *argNodes = node.arguments;
-    NSMutableArray *argValues = [NSMutableArray arrayWithCapacity:argNodes.count];
-    for (ASASTNode *argNode in argNodes) {
-        id argValue = [self evaluateExpression:argNode context:ctx];
-        [argValues addObject:argValue ?: [ASNull null]];
+    NSUInteger argCount = argNodes.count;
+    NSArray *argValues;
+    if (argCount == 0) {
+        argValues = @[];
+    } else {
+        NSMutableArray *evaluated = [NSMutableArray arrayWithCapacity:argCount];
+        ASNull *nullSentinel = [ASNull null];
+        for (ASASTNode *argNode in argNodes) {
+            id argValue = [self evaluateExpression:argNode context:ctx];
+            [evaluated addObject:argValue ?: nullSentinel];
+        }
+        argValues = evaluated;
     }
 
     // [block value], [block value: x value: y]: call the block (asu-ugk).
-    if (!isSuperSend && ASSelectorCallsBlock(node.selector, argValues.count) && [ASBlockTrampoline isBlock:receiver]) {
+    if (!isSuperSend && node.callsBlockSelector && [ASBlockTrampoline isBlock:receiver]) {
         id result = nil;
         NSError *error = nil;
         if (![ASBlockTrampoline callBlock:receiver withArguments:argValues result:&result error:&error]) {
@@ -538,6 +583,87 @@ static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount);
                                               context:ctx];
 }
 
+static inline const char *ASSkipFastQualifiersAndDigits(const char *p) {
+    while (*p != '\0' &&
+           ((*p >= '0' && *p <= '9') ||
+            *p == 'r' || *p == 'n' || *p == 'N' || *p == 'o' || *p == 'O' || *p == 'R' || *p == 'V')) {
+        p++;
+    }
+    return p;
+}
+
+static inline const char *ASSkipOptionalQuotedClassName(const char *p) {
+    if (*p == '"') {
+        p++;
+        while (*p != '\0' && *p != '"') {
+            p++;
+        }
+        if (*p == '"') {
+            p++;
+        }
+    }
+    return p;
+}
+
+/// Returns YES if `enc` is a pure object-only method (`id` return, `argCount` `id` args,
+/// no block parameters `@?`, no pointers `^`, no scalars/structs).
+static BOOL ASIsPureObjectTypeEncoding(const char *enc, NSUInteger argCount) {
+    if (enc == NULL) return NO;
+    const char *p = ASSkipFastQualifiersAndDigits(enc);
+    if (*p != '@' || p[1] == '?') return NO;
+    p = ASSkipOptionalQuotedClassName(p + 1);
+    p = ASSkipFastQualifiersAndDigits(p);
+    if (*p != '@') return NO; // self
+    p = ASSkipOptionalQuotedClassName(p + 1);
+    p = ASSkipFastQualifiersAndDigits(p);
+    if (*p != ':') return NO; // _cmd
+    p++;
+    for (NSUInteger i = 0; i < argCount; i++) {
+        p = ASSkipFastQualifiersAndDigits(p);
+        if (*p != '@' || p[1] == '?') return NO;
+        p = ASSkipOptionalQuotedClassName(p + 1);
+    }
+    p = ASSkipFastQualifiersAndDigits(p);
+    return *p == '\0';
+}
+
+/// Parses simple native ObjC encodings (`@@:`, `@@:@`, `@@:@@`, `v@:`, `v@:@`, `v@:@@`,
+/// `B@:`, `B@:@`, `@@:@?`, `@@:@?@?`) for direct `objc_msgSend` dispatch.
+static BOOL ASParseFastNativeEncoding(const char *enc, NSUInteger argCount, char *outRet, char outArgs[2]) {
+    if (enc == NULL || argCount > 2) return NO;
+    const char *p = ASSkipFastQualifiersAndDigits(enc);
+    char ret = *p;
+    if (ret == '@') {
+        if (p[1] == '?') return NO;
+        p = ASSkipOptionalQuotedClassName(p + 1);
+    } else if (ret == 'v' || ret == 'B') {
+        p++;
+    } else {
+        return NO;
+    }
+    p = ASSkipFastQualifiersAndDigits(p);
+    if (*p != '@') return NO; // self
+    p = ASSkipOptionalQuotedClassName(p + 1);
+    p = ASSkipFastQualifiersAndDigits(p);
+    if (*p != ':') return NO; // _cmd
+    p++;
+    for (NSUInteger i = 0; i < argCount; i++) {
+        p = ASSkipFastQualifiersAndDigits(p);
+        if (*p != '@') return NO;
+        if (p[1] == '?') {
+            outArgs[i] = '?';
+            p += 2;
+        } else {
+            outArgs[i] = '@';
+            p = ASSkipOptionalQuotedClassName(p + 1);
+        }
+    }
+    p = ASSkipFastQualifiersAndDigits(p);
+    if (*p != '\0') return NO;
+    *outRet = ret;
+    return YES;
+}
+
 /// Looks up the method for an already-evaluated send, converts the arguments, invokes it
 /// and boxes the result. Everything that can fail while delivering the message happens here.
 - (nullable id)dispatchMessageSend:(ASMessageSendNode *)node
@@ -546,44 +672,144 @@ static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount);
                          arguments:(NSArray *)argValues
                        isSuperSend:(BOOL)isSuperSend
                            context:(ASExecutionContext *)ctx {
-    // Obtain the method and its signature by querying the runtime directly.
-    //
-    // For super sends, start lookup from [definingClass superclass].
-    // For normal sends, use the receiver's dynamic class.
-    //
-    // Using -methodSignatureForSelector: would route through our own
-    // ASMethodSignatureForSelectorIMP trampoline (installed on every AppScript
-    // class and its metaclass), whose super-call path for non-AppScript
-    // selectors like +new is fragile.  Asking the runtime directly is
-    // unambiguous: class_getClassMethod for class-object receivers,
-    // class_getInstanceMethod for instance receivers.
     NSMethodSignature *sig = nil;
     Method foundMethod = nil;
+    BOOL receiverIsClass = NO;
+    const char *typeEncoding = NULL;
     if (receiver != nil) {
-        Class lookupClass;
-        BOOL receiverIsClass = class_isMetaClass(object_getClass(receiver));
+        receiverIsClass = class_isMetaClass(object_getClass(receiver));
         if (isSuperSend) {
-            // Super dispatch: start from the superclass of the defining class.
             Class superClass = [ctx.definingClass superclass];
-            if (receiverIsClass) {
-                foundMethod = class_getClassMethod(superClass, sel);
-            } else {
-                foundMethod = class_getInstanceMethod(superClass, sel);
-            }
-            (void)lookupClass; // suppress unused-variable warning
+            foundMethod = receiverIsClass
+                ? class_getClassMethod(superClass, sel)
+                : class_getInstanceMethod(superClass, sel);
         } else {
-            if (receiverIsClass) {
-                foundMethod = class_getClassMethod((Class)receiver, sel);
-            } else {
-                foundMethod = class_getInstanceMethod(object_getClass(receiver), sel);
+            foundMethod = receiverIsClass
+                ? class_getClassMethod((Class)receiver, sel)
+                : class_getInstanceMethod(object_getClass(receiver), sel);
+        }
+        if (foundMethod != NULL) {
+            typeEncoding = method_getTypeEncoding(foundMethod);
+        }
+    }
+
+    NSUInteger argCount = argValues.count;
+    ASNull *nullSentinel = [ASNull null];
+
+    // Fast paths for non-super sends with a resolved method: bypass NSInvocation allocation
+    // and ObjC forwarding overhead for pure-object AppScript calls and simple native sends.
+    if (!isSuperSend && foundMethod != NULL && typeEncoding != NULL) {
+        IMP imp = method_getImplementation(foundMethod);
+
+        // Fast path 1: Direct AppScript-to-AppScript AST dispatch (avoids double NSInvocation
+        // + _objc_msgForward + ASMethodSignatureForSelectorIMP on every script method call).
+        if (imp == (IMP)_objc_msgForward && ASIsPureObjectTypeEncoding(typeEncoding, argCount)) {
+            BOOL hasOutArg = NO;
+            for (NSUInteger i = 0; i < argCount; i++) {
+                if ([argValues[i] isKindOfClass:[ASOutObject class]]) {
+                    hasOutArg = YES;
+                    break;
+                }
+            }
+            if (!hasOutArg) {
+                Class targetClass = receiverIsClass ? (Class)receiver : object_getClass(receiver);
+                Class defClass = Nil;
+                NSString *scriptPath = nil;
+                ASMethodNode *appMethod =
+                    [ASRuntimeInstaller appScriptMethodNodeForDirectDispatch:targetClass
+                                                                    selector:node.selector
+                                                               definingClass:&defClass
+                                                                  scriptPath:&scriptPath];
+                if (appMethod != nil && appMethod.isClassMethod == receiverIsClass) {
+                    return [self evaluateMethodBody:appMethod.body
+                                       withReceiver:receiver
+                                      definingClass:defClass
+                                           selector:node.selector
+                                          arguments:argValues
+                                     parameterNames:appMethod.parameterNames
+                                         scriptPath:scriptPath ?: @"<unknown>"
+                                       callSiteNode:node];
+                }
             }
         }
-        if (foundMethod) {
-            const char *typeEncoding = method_getTypeEncoding(foundMethod);
-            if (typeEncoding) {
-                sig = [NSMethodSignature signatureWithObjCTypes:typeEncoding];
+
+        // Fast path 2: Direct objc_msgSend for simple native methods (0-2 object/block args,
+        // id/void/BOOL return, standard +0 ownership).
+        char fastRet = 0;
+        char fastArgs[2] = {0, 0};
+        if (imp != (IMP)_objc_msgForward &&
+            ![ASBlockTrampoline isBlock:receiver] &&
+            [ASBoxer returnOwnershipForSelector:sel] == ASReturnOwnershipNone &&
+            ASParseFastNativeEncoding(typeEncoding, argCount, &fastRet, fastArgs)) {
+            id a0 = nil;
+            id a1 = nil;
+            BOOL fastOK = YES;
+            for (NSUInteger i = 0; i < argCount; i++) {
+                id arg = argValues[i];
+                if (arg == nullSentinel) {
+                    arg = nil;
+                } else if ([arg isKindOfClass:[ASOutObject class]]) {
+                    fastOK = NO;
+                    break;
+                } else if (fastArgs[i] == '?' && arg != nil && [ASBlockTrampoline isScriptBlock:arg]) {
+                    arg = [self blockArgumentForScriptBlock:arg
+                                                   receiver:receiver
+                                                   selector:sel
+                                              argumentIndex:i
+                                                       node:node
+                                                    context:ctx];
+                }
+                if (i == 0) a0 = arg;
+                else a1 = arg;
+            }
+            if (fastOK) {
+                @try {
+                    if (fastRet == '@') {
+                        id res = nil;
+                        if (argCount == 0) {
+                            res = ((id (*)(id, SEL))objc_msgSend)(receiver, sel);
+                        } else if (argCount == 1) {
+                            res = ((id (*)(id, SEL, id))objc_msgSend)(receiver, sel, a0);
+                        } else {
+                            res = ((id (*)(id, SEL, id, id))objc_msgSend)(receiver, sel, a0, a1);
+                        }
+                        return res;
+                    } else if (fastRet == 'v') {
+                        if (argCount == 0) {
+                            ((void (*)(id, SEL))objc_msgSend)(receiver, sel);
+                        } else if (argCount == 1) {
+                            ((void (*)(id, SEL, id))objc_msgSend)(receiver, sel, a0);
+                        } else {
+                            ((void (*)(id, SEL, id, id))objc_msgSend)(receiver, sel, a0, a1);
+                        }
+                        return nil;
+                    } else { // 'B'
+                        BOOL b = NO;
+                        if (argCount == 0) {
+                            b = ((BOOL (*)(id, SEL))objc_msgSend)(receiver, sel);
+                        } else if (argCount == 1) {
+                            b = ((BOOL (*)(id, SEL, id))objc_msgSend)(receiver, sel, a0);
+                        } else {
+                            b = ((BOOL (*)(id, SEL, id, id))objc_msgSend)(receiver, sel, a0, a1);
+                        }
+                        return @(b);
+                    }
+                } @catch (NSException *ex) {
+                    if ([ex.name isEqualToString:ASRuntimeErrorException] &&
+                        [ex.userInfo[ASErrorUnlocatedKey] boolValue]) {
+                        [self reportError:ex.userInfo[ASErrorMessageKey]
+                                     code:(ASErrorCode)[ex.userInfo[ASErrorMessageCodeKey] integerValue]
+                                     node:node
+                                  context:ctx];
+                    }
+                    @throw;
+                }
             }
         }
+    }
+
+    if (typeEncoding != NULL) {
+        sig = [NSMethodSignature signatureWithObjCTypes:typeEncoding];
     }
 
     if (sig == nil) {
@@ -605,9 +831,8 @@ static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount);
     // When an AppScript caller passes an ASOutObject to a native method expecting `id *`,
     // we pass the address of the corresponding slot in `outObjectSlots` to the invocation,
     // then copy the resulting object reference back into the ASOutObject after invoke.
-    NSUInteger argCount = argValues.count;
     // Keeps wrapper blocks alive until after the send (NSInvocation doesn't retain its arguments).
-    NSMutableArray *blockArguments = [NSMutableArray array];
+    NSMutableArray *blockArguments = nil;
     id __unsafe_unretained *outObjectSlots = NULL;
     // Scratch buffers for scalar and struct out-parameters (`NSInteger *`, `NSRange *`), one per argument.
     void **outBuffers = NULL;
@@ -663,6 +888,9 @@ static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount);
                                                    argumentIndex:i
                                                             node:node
                                                          context:ctx];
+            if (blockArguments == nil) {
+                blockArguments = [NSMutableArray arrayWithCapacity:1];
+            }
             [blockArguments addObject:blockArgument];
             [inv setArgument:&blockArgument atIndex:(NSInteger)(i + 2)];
         } else if (![ASBoxer unboxObject:arg intoArgumentAtIndex:i ofInvocation:inv]) {
@@ -788,15 +1016,19 @@ static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount);
                     parentScope:(ASScope *)parentScope
                    definingClass:(nullable Class)definingClass
                      scriptPath:(NSString *)scriptPath
-                      weakNames:(NSMutableSet<NSString *> *)weakNames
-                  constantNames:(NSMutableSet<NSString *> *)constantNames
+                      weakNames:(nullable NSMutableSet<NSString *> *)weakNames
+                  constantNames:(nullable NSMutableSet<NSString *> *)constantNames
                       arguments:(NSArray *)arguments
                      paramNames:(NSArray<NSString *> *)paramNames
-                      frameName:(NSString *)frameName {
-    // Build and push a call frame for this block invocation.
-    // callSiteLine is 0: blocks are invoked from ObjC, not from an AppScript AST node.
+              enclosingReceiver:(nullable id)enclosingReceiver
+              enclosingSelector:(nullable NSString *)enclosingSelector
+                     blockIndex:(NSUInteger)blockIndex {
+    // Build and push a call frame for this block invocation (frameName formatted lazily on error).
     ASCallFrame *frame = [[ASCallFrame alloc] init];
-    frame.frameName      = frameName;
+    frame.isBlockFrame   = YES;
+    frame.receiver       = enclosingReceiver;
+    frame.selectorName   = enclosingSelector;
+    frame.blockIndex     = blockIndex;
     frame.parameterNames = paramNames;
     frame.arguments      = arguments;
     frame.scriptPath     = scriptPath;
@@ -817,6 +1049,8 @@ static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount);
         ASExecutionContext *blockCtx = [[ASExecutionContext alloc] initWithScope:blockScope
                                                                    definingClass:definingClass
                                                                       scriptPath:scriptPath];
+        blockCtx.enclosingReceiver = enclosingReceiver;
+        blockCtx.enclosingSelector = enclosingSelector;
         blockCtx.weakNames = weakNames;
         blockCtx.constantNames = constantNames;
         for (ASASTNode *statement in body) {
@@ -838,19 +1072,13 @@ static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount);
     ASScope *capturedScope = ctx.currentScope;
     Class capturedDefiningClass = ctx.definingClass;
     NSString *scriptPath = ctx.scriptPath;
-    NSMutableSet<NSString *> *capturedWeakNames = [ctx.weakNames mutableCopy];
-    NSMutableSet<NSString *> *capturedConstantNames = [ctx.constantNames mutableCopy];
+    NSMutableSet<NSString *> *capturedWeakNames = ctx.weakNames.count > 0 ? [ctx.weakNames mutableCopy] : nil;
+    NSMutableSet<NSString *> *capturedConstantNames = ctx.constantNames.count > 0 ? [ctx.constantNames mutableCopy] : nil;
     ASInterpreter *interpreter = self;
 
-    // Synthesise a stable frame name for this block using the enclosing method's
-    // class and selector, plus a per-method block index (e.g. `[MyClass run]__block0`).
     NSUInteger blockIndex = ctx.blockCount++;
-    id selfValue = [ctx.currentScope valueForName:@"self"];
-    NSString *enclosingClass = selfValue ? ASClassNameForObject(selfValue) : @"<unknown>";
-    NSString *enclosingSelector = [ctx.currentScope valueForName:@"_cmd"] ?: @"<unknown>";
-    NSString *capturedFrameName = [NSString stringWithFormat:@"[%@ %@]__block%lu",
-                                   enclosingClass, enclosingSelector,
-                                   (unsigned long)blockIndex];
+    id enclosingReceiver = ctx.enclosingReceiver;
+    NSString *enclosingSelector = ctx.enclosingSelector;
 
     // Create an arity-specific ObjC block so that argument passing works correctly
     // when native Objective-C code invokes the block with the expected number of
@@ -865,7 +1093,9 @@ static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount);
                                   scriptPath:scriptPath weakNames:capturedWeakNames
                               constantNames:capturedConstantNames
                                   arguments:arguments paramNames:paramNames
-                                  frameName:capturedFrameName];
+                          enclosingReceiver:enclosingReceiver
+                          enclosingSelector:enclosingSelector
+                                 blockIndex:blockIndex];
     };
     id (^finish)(id) = ^id(id scriptBlock) {
         [ASBlockTrampoline attachInvoker:invoker parameterCount:paramCount toScriptBlock:scriptBlock];
@@ -879,7 +1109,9 @@ static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount);
                                       scriptPath:scriptPath weakNames:capturedWeakNames
                                   constantNames:capturedConstantNames
                                       arguments:@[] paramNames:paramNames
-                                      frameName:capturedFrameName];
+                              enclosingReceiver:enclosingReceiver
+                              enclosingSelector:enclosingSelector
+                                     blockIndex:blockIndex];
         };
         return finish([block copy]);
     }
@@ -893,7 +1125,9 @@ static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount);
                                   constantNames:capturedConstantNames
                                       arguments:@[a0 ?: [ASNull null]]
                                      paramNames:@[p0]
-                                      frameName:capturedFrameName];
+                              enclosingReceiver:enclosingReceiver
+                              enclosingSelector:enclosingSelector
+                                     blockIndex:blockIndex];
         };
         return finish([block copy]);
     }
@@ -907,7 +1141,9 @@ static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount);
                                   constantNames:capturedConstantNames
                                       arguments:@[a0 ?: [ASNull null], a1 ?: [ASNull null]]
                                      paramNames:@[p0, p1]
-                                      frameName:capturedFrameName];
+                              enclosingReceiver:enclosingReceiver
+                              enclosingSelector:enclosingSelector
+                                     blockIndex:blockIndex];
         };
         return finish([block copy]);
     }
@@ -922,7 +1158,9 @@ static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount);
                                       arguments:@[a0 ?: [ASNull null], a1 ?: [ASNull null],
                                                   a2 ?: [ASNull null]]
                                      paramNames:@[p0, p1, p2]
-                                      frameName:capturedFrameName];
+                              enclosingReceiver:enclosingReceiver
+                              enclosingSelector:enclosingSelector
+                                     blockIndex:blockIndex];
         };
         return finish([block copy]);
     }
@@ -938,7 +1176,9 @@ static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount);
                                   arguments:@[a0 ?: [ASNull null], a1 ?: [ASNull null],
                                               a2 ?: [ASNull null], a3 ?: [ASNull null]]
                                  paramNames:@[p0, p1, p2, p3]
-                                  frameName:capturedFrameName];
+                          enclosingReceiver:enclosingReceiver
+                          enclosingSelector:enclosingSelector
+                                 blockIndex:blockIndex];
     };
     return finish([block copy]);
 }
@@ -1144,16 +1384,6 @@ void ASRaiseRuntimeError(NSString *message, ASErrorCode code,
                          NSString * _Nullable scriptPath, NSUInteger line) {
     [ASMakeRuntimeErrorException(message, code, scriptPath, line, 0, @{}, scriptPath == nil) raise];
     __builtin_unreachable();
-}
-
-/// Returns whether `selector` is `value` (no arguments) or `value:` repeated once per argument,
-/// the messages a script uses to call a block.
-static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount) {
-    if (argumentCount == 0) {
-        return [selector isEqualToString:@"value"];
-    }
-    return selector.length == argumentCount * 6 &&
-           [[selector stringByReplacingOccurrencesOfString:@"value:" withString:@""] length] == 0;
 }
 
 /// Returns whether argument `index` of the method signature is a block (`@?`).

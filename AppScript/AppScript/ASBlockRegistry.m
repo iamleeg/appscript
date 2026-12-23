@@ -18,6 +18,11 @@
 
 #import <AppScript/ASBlockRegistry.h>
 #import <objc/runtime.h>
+#ifdef __APPLE__
+#import <os/lock.h>
+#else
+#import <pthread.h>
+#endif
 
 static NSString *ASBlockRegistryKey(NSString *className, BOOL isClassMethod, NSString *selectorName,
                                     NSUInteger argumentIndex) {
@@ -25,10 +30,50 @@ static NSString *ASBlockRegistryKey(NSString *className, BOOL isClassMethod, NSS
             selectorName, (unsigned long)argumentIndex];
 }
 
+typedef struct {
+    Class cls;
+    SEL sel;
+    NSUInteger argIndex;
+    BOOL isClassMethod;
+    BOOL occupied;
+    __unsafe_unretained ASBridgeSupportBlockSignature *signature;
+} ASBlockCacheEntry;
+
+#define AS_BLOCK_CACHE_SIZE 512
+#define AS_BLOCK_CACHE_MASK (AS_BLOCK_CACHE_SIZE - 1)
+
+static inline NSUInteger ASBlockCacheHash(Class cls, SEL sel, NSUInteger argIndex, BOOL isClassMethod) {
+    uintptr_t h = (uintptr_t)cls;
+    h ^= ((uintptr_t)sel * (uintptr_t)2654435761UL);
+    h ^= (h >> 16);
+    h ^= (argIndex * 31) ^ (isClassMethod ? 1 : 0);
+    return (NSUInteger)(h & AS_BLOCK_CACHE_MASK);
+}
+
 @implementation ASBlockRegistry {
-    // Owned by _queue: every read and write goes through it.
-    dispatch_queue_t _queue;
+#ifdef __APPLE__
+    os_unfair_lock _lock;
+#else
+    pthread_mutex_t _lock;
+#endif
     NSMutableDictionary<NSString *, ASBridgeSupportBlockSignature *> *_table;
+    ASBlockCacheEntry _cache[AS_BLOCK_CACHE_SIZE];
+}
+
+static inline void ASBlockRegistryLock(ASBlockRegistry *self) {
+#ifdef __APPLE__
+    os_unfair_lock_lock(&self->_lock);
+#else
+    pthread_mutex_lock(&self->_lock);
+#endif
+}
+
+static inline void ASBlockRegistryUnlock(ASBlockRegistry *self) {
+#ifdef __APPLE__
+    os_unfair_lock_unlock(&self->_lock);
+#else
+    pthread_mutex_unlock(&self->_lock);
+#endif
 }
 
 + (ASBlockRegistry *)sharedRegistry {
@@ -43,12 +88,23 @@ static NSString *ASBlockRegistryKey(NSString *className, BOOL isClassMethod, NSS
 - (instancetype)init {
     self = [super init];
     if (self) {
-        _queue = dispatch_queue_create("com.appscript.block-registry", DISPATCH_QUEUE_SERIAL);
+#ifdef __APPLE__
+        _lock = OS_UNFAIR_LOCK_INIT;
+#else
+        pthread_mutex_init(&_lock, NULL);
+#endif
         _table = [NSMutableDictionary dictionary];
+        memset(_cache, 0, sizeof(_cache));
         [self registerBuiltInSignatures];
     }
     return self;
 }
+
+#ifndef __APPLE__
+- (void)dealloc {
+    pthread_mutex_destroy(&_lock);
+}
+#endif
 
 /// Signatures for the framework's own block-taking helpers, so they work where BridgeSupport isn't
 /// available (GNUstep) and without loading any.
@@ -80,15 +136,21 @@ static NSString *ASBlockRegistryKey(NSString *className, BOOL isClassMethod, NSS
 - (void)registerSignature:(ASBridgeSupportBlockSignature *)signature {
     NSString *key = ASBlockRegistryKey(signature.className, signature.isClassMethod,
                                        signature.selectorName, signature.argumentIndex);
-    dispatch_sync(_queue, ^{
-        self->_table[key] = signature;
-    });
+    ASBlockRegistryLock(self);
+    self->_table[key] = signature;
+    memset(self->_cache, 0, sizeof(self->_cache));
+    ASBlockRegistryUnlock(self);
 }
 
 - (void)registerSignatures:(NSArray<ASBridgeSupportBlockSignature *> *)signatures {
+    ASBlockRegistryLock(self);
     for (ASBridgeSupportBlockSignature *signature in signatures) {
-        [self registerSignature:signature];
+        NSString *key = ASBlockRegistryKey(signature.className, signature.isClassMethod,
+                                           signature.selectorName, signature.argumentIndex);
+        self->_table[key] = signature;
     }
+    memset(self->_cache, 0, sizeof(self->_cache));
+    ASBlockRegistryUnlock(self);
 }
 
 - (nullable ASBridgeSupportBlockSignature *)signatureForReceiver:(id)receiver
@@ -99,14 +161,35 @@ static NSString *ASBlockRegistryKey(NSString *className, BOOL isClassMethod, NSS
     }
     BOOL isClassMethod = class_isMetaClass(object_getClass(receiver));
     Class start = isClassMethod ? (Class)receiver : object_getClass(receiver);
+    NSUInteger bucket = ASBlockCacheHash(start, selector, argumentIndex, isClassMethod);
+
+    ASBlockRegistryLock(self);
+    ASBlockCacheEntry *entry = &self->_cache[bucket];
+    if (entry->occupied &&
+        entry->cls == start &&
+        entry->sel == selector &&
+        entry->argIndex == argumentIndex &&
+        entry->isClassMethod == isClassMethod) {
+        ASBridgeSupportBlockSignature *cached = entry->signature;
+        ASBlockRegistryUnlock(self);
+        return cached;
+    }
+
     NSString *selectorName = NSStringFromSelector(selector);
-    __block ASBridgeSupportBlockSignature *found = nil;
-    dispatch_sync(_queue, ^{
-        for (Class cls = start; cls != Nil && found == nil; cls = class_getSuperclass(cls)) {
-            found = self->_table[ASBlockRegistryKey(NSStringFromClass(cls), isClassMethod,
-                                                    selectorName, argumentIndex)];
-        }
-    });
+    ASBridgeSupportBlockSignature *found = nil;
+    for (Class cls = start; cls != Nil && found == nil; cls = class_getSuperclass(cls)) {
+        found = self->_table[ASBlockRegistryKey(NSStringFromClass(cls), isClassMethod,
+                                                selectorName, argumentIndex)];
+    }
+
+    // `_table` retains `found` until `registerSignature:` replaces it and clears `_cache`.
+    entry->cls = start;
+    entry->sel = selector;
+    entry->argIndex = argumentIndex;
+    entry->isClassMethod = isClassMethod;
+    entry->signature = found;
+    entry->occupied = YES;
+    ASBlockRegistryUnlock(self);
     return found;
 }
 

@@ -132,6 +132,13 @@ typedef NS_ENUM(NSInteger, ASRuntimeInstallerErrorCode) {
                                                       selector:(NSString *)selectorString
                                                  definingClass:(Class _Nullable * _Nullable)outDefiningClass;
 
+/// Looks up the `ASMethodNode` for direct AppScript-to-AppScript dispatch, returning the
+/// defining class and script path alongside the method node.
++ (nullable ASMethodNode *)appScriptMethodNodeForDirectDispatch:(Class)startClass
+                                                       selector:(NSString *)selectorString
+                                                  definingClass:(Class _Nullable * _Nullable)outDefiningClass
+                                                     scriptPath:(NSString * _Nullable * _Nullable)outScriptPath;
+
 /// Passes an AppScript method's result through the C return type declared for it, as
 /// Objective-C dispatch would. Used for `[super ...]` sends, which evaluate the
 /// superclass's AppScript method directly instead of going through the ObjC runtime.

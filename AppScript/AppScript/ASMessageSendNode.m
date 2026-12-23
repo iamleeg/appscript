@@ -30,20 +30,25 @@
         _receiver = receiver;
         _selectorParts = [selectorParts copy];
         _arguments = [arguments copy];
+        if (_arguments.count == 0) {
+            _selector = [_selectorParts.firstObject copy] ?: @"";
+            _callsBlockSelector = [_selector isEqualToString:@"value"];
+        } else {
+            NSMutableString *sel = [NSMutableString string];
+            BOOL allValue = YES;
+            for (NSString *part in _selectorParts) {
+                if (allValue && ![part isEqualToString:@"value"]) {
+                    allValue = NO;
+                }
+                [sel appendString:part];
+                [sel appendString:@":"];
+            }
+            _selector = [sel copy];
+            _callsBlockSelector = allValue && (_selectorParts.count == _arguments.count);
+        }
+        _cachedSEL = NSSelectorFromString(_selector);
     }
     return self;
-}
-
-- (NSString *)selector {
-    if (self.arguments.count == 0) {
-        return self.selectorParts.firstObject ?: @"";
-    }
-    NSMutableString *sel = [NSMutableString string];
-    for (NSString *part in self.selectorParts) {
-        [sel appendString:part];
-        [sel appendString:@":"];
-    }
-    return [sel copy];
 }
 
 @end

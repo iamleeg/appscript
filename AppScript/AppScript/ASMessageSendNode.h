@@ -40,6 +40,12 @@ NS_ASSUME_NONNULL_BEGIN
 /// concatenated, e.g. `"writeToFile:atomically:"`.
 @property (nonatomic, readonly) NSString *selector;
 
+/// The Objective-C `SEL` corresponding to `selector`, cached once at initialization.
+@property (nonatomic, readonly) SEL cachedSEL;
+
+/// YES when `selector` is `"value"` (0 args) or `"value:"` repeated once per argument.
+@property (nonatomic, readonly) BOOL callsBlockSelector;
+
 /// Initializes a message send node.
 ///
 /// - Parameters:
