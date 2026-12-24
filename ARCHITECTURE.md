@@ -29,6 +29,17 @@ id pi = 3.14 // Equivalent to Objective-C [NSNumber numberWithDouble: 3.14]
 id boxed = @42 // Equivalent to Objective-C @42
 ```
 
+Negative integer and floating-point literals may also have a leading `-`, with an optional `@` prefix:
+
+```appscript
+id negative = -42
+id negativePi = -3.14
+id boxedNegative = @-42
+id boxedNegativePi = @-3.14
+```
+
+Spaces and tabs may appear between `@`, `-`, and the digits on the same line; newlines are not allowed. This syntax applies only to numeric literals, not variables or other expressions.
+
 The `nil` literal is supported and represents the absence of an object, exactly as in Objective-C. Test whether a value is `nil` with `[value isNil]` (see Control flow below).
 
 String literals, array literals, and dictionary literals use the same syntax as Objective-C, including the `@` prefix. Objective-C selectors are represented as string literals.
@@ -547,7 +558,7 @@ id found = NO        // correct
 
 ### Unary minus
 
-AppScript does not provide C-style unary minus. To negate a number, send the `negated` message to an `NSNumber`:
+AppScript does not provide general C-style unary minus. Numeric constants can use negative literal syntax, such as `-42` or `@-3.14`. To negate a variable or another numeric expression, send the `negated` message to an `NSNumber`:
 
 ```appscript
 id temperature = 37

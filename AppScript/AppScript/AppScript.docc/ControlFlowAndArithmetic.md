@@ -18,7 +18,7 @@ id quotient = [x numberByDividingBy: y]
 id negative = [x negated]
 ```
 
-All operations use double-precision arithmetic and return a new `NSNumber`. `negated` returns the arithmetic negation of the receiver.
+All operations use double-precision arithmetic and return a new `NSNumber`. `negated` returns the arithmetic negation of the receiver. Numeric constants can also be written directly as negative literals, such as `-42` or `@-3.14`; general unary minus is not supported.
 
 ## Logical operators
 

@@ -33,6 +33,8 @@
 #import <AppScript/ASBlockLiteralNode.h>
 #import <AppScript/ASIdentifierNode.h>
 #import <AppScript/ASStringLiteralNode.h>
+#import <AppScript/ASNumberLiteralNode.h>
+#import <math.h>
 
 @interface ASParserTests : XCTestCase
 @property (nonatomic) ASLexer *lexer;
@@ -69,6 +71,42 @@
     XCTAssertNil(parseError, @"Unexpected parse error: %@", parseError);
     XCTAssertNotNil(nodes);
     return nodes;
+}
+
+/// Parses a method containing `return <expression>` and returns its numeric value.
+/// The expression starts at line 3, column 12 in the generated source.
+- (ASNumberLiteralNode *)numberLiteralForReturnedExpression:(NSString *)expression
+                                                      error:(NSError **)error {
+    NSString *source = [NSString stringWithFormat:
+                        @"@class Foo : NSObject\n- value {\n    return %@\n}\n@end",
+                        expression];
+    NSError *lexError = nil;
+    NSArray<ASToken *> *tokens = [self.lexer tokenize:source error:&lexError];
+    if (!tokens) {
+        if (error) *error = lexError;
+        return nil;
+    }
+
+    NSError *parseError = nil;
+    NSArray<ASASTNode *> *nodes = [self.parser parseTokens:tokens error:&parseError];
+    if (!nodes) {
+        if (error) *error = parseError;
+        return nil;
+    }
+    if (nodes.count != 1U || ![nodes[0] isKindOfClass:[ASClassDefinitionNode class]]) {
+        return nil;
+    }
+
+    ASClassDefinitionNode *classNode = (ASClassDefinitionNode *)nodes[0];
+    if (classNode.methods.count != 1U) return nil;
+    ASMethodNode *method = classNode.methods[0];
+    if (method.body.count != 1U || ![method.body[0] isKindOfClass:[ASReturnNode class]]) {
+        return nil;
+    }
+
+    ASASTNode *value = ((ASReturnNode *)method.body[0]).value;
+    if (![value isKindOfClass:[ASNumberLiteralNode class]]) return nil;
+    return (ASNumberLiteralNode *)value;
 }
 
 // ---------------------------------------------------------------------------
@@ -634,6 +672,143 @@
                     @"An error should be returned when 'super' is inside a block literal");
     XCTAssertEqualObjects(parseError.domain, ASParserErrorDomain);
     XCTAssertEqual(parseError.code, ASParserErrorUnexpectedToken);
+}
+
+// ---------------------------------------------------------------------------
+// Negative numeric literals
+// ---------------------------------------------------------------------------
+
+- (void)test_parseTokens_bareNegativeInteger_foldsIntoNumberLiteral {
+    NSError *error = nil;
+    ASNumberLiteralNode *number = [self numberLiteralForReturnedExpression:@"-42"
+                                                                      error:&error];
+    XCTAssertNil(error, @"Unexpected parse error: %@", error);
+    XCTAssertNotNil(number);
+    XCTAssertEqualWithAccuracy(number.value.doubleValue, -42.0, 0.000001);
+    XCTAssertEqual(number.lineNumber, 3U);
+    XCTAssertEqual(number.columnNumber, 12U, @"A bare negative literal starts at its minus sign");
+}
+
+- (void)test_parseTokens_bareNegativeFloatingPoint_foldsIntoNumberLiteral {
+    NSError *error = nil;
+    ASNumberLiteralNode *number = [self numberLiteralForReturnedExpression:@"-3.14"
+                                                                      error:&error];
+    XCTAssertNil(error, @"Unexpected parse error: %@", error);
+    XCTAssertNotNil(number);
+    XCTAssertEqualWithAccuracy(number.value.doubleValue, -3.14, 0.000001);
+    XCTAssertEqual(number.lineNumber, 3U);
+    XCTAssertEqual(number.columnNumber, 12U);
+}
+
+- (void)test_parseTokens_boxedNegativeInteger_foldsIntoNumberLiteral {
+    NSError *error = nil;
+    ASNumberLiteralNode *number = [self numberLiteralForReturnedExpression:@"@-42"
+                                                                      error:&error];
+    XCTAssertNil(error, @"Unexpected parse error: %@", error);
+    XCTAssertNotNil(number);
+    XCTAssertEqualWithAccuracy(number.value.doubleValue, -42.0, 0.000001);
+    XCTAssertEqual(number.lineNumber, 3U);
+    XCTAssertEqual(number.columnNumber, 12U, @"A boxed negative literal starts at its @ sign");
+}
+
+- (void)test_parseTokens_boxedNegativeFloatingPoint_foldsIntoNumberLiteral {
+    NSError *error = nil;
+    ASNumberLiteralNode *number = [self numberLiteralForReturnedExpression:@"@-3.14"
+                                                                      error:&error];
+    XCTAssertNil(error, @"Unexpected parse error: %@", error);
+    XCTAssertNotNil(number);
+    XCTAssertEqualWithAccuracy(number.value.doubleValue, -3.14, 0.000001);
+    XCTAssertEqual(number.lineNumber, 3U);
+    XCTAssertEqual(number.columnNumber, 12U);
+}
+
+- (void)test_parseTokens_negativeLiterals_allowSameLineSpacesAndTabs {
+    NSArray<NSArray *> *cases = @[
+        @[@"- 42", @(-42.0)],
+        @[@"-\t42", @(-42.0)],
+        @[@"@- 42", @(-42.0)],
+        @[@"@ - 42", @(-42.0)],
+        @[@"@\t-\t3.14", @(-3.14)],
+    ];
+
+    for (NSArray *testCase in cases) {
+        NSError *error = nil;
+        ASNumberLiteralNode *number = [self numberLiteralForReturnedExpression:testCase[0]
+                                                                          error:&error];
+        XCTAssertNil(error, @"Unexpected parse error for %@: %@", testCase[0], error);
+        XCTAssertNotNil(number, @"Expected a number literal for %@", testCase[0]);
+        XCTAssertEqualWithAccuracy(number.value.doubleValue,
+                                   [testCase[1] doubleValue],
+                                   0.000001,
+                                   @"Wrong value for %@",
+                                   testCase[0]);
+        XCTAssertEqual(number.lineNumber, 3U);
+        XCTAssertEqual(number.columnNumber, 12U);
+    }
+}
+
+- (void)test_parseTokens_negativeZero_preservesSign {
+    NSArray<NSString *> *expressions = @[@"-0", @"-0.0", @"@-0", @"@-0.0"];
+    for (NSString *expression in expressions) {
+        NSError *error = nil;
+        ASNumberLiteralNode *number = [self numberLiteralForReturnedExpression:expression
+                                                                          error:&error];
+        XCTAssertNil(error, @"Unexpected parse error for %@: %@", expression, error);
+        XCTAssertNotNil(number);
+        XCTAssertEqual(number.value.doubleValue, 0.0);
+        XCTAssertTrue(signbit(number.value.doubleValue),
+                      @"Expected negative zero for %@",
+                      expression);
+    }
+}
+
+- (void)test_parseTokens_positiveNumberLiterals_remainUnchanged {
+    NSArray<NSString *> *expressions = @[@"42", @"@42"];
+    for (NSString *expression in expressions) {
+        NSError *error = nil;
+        ASNumberLiteralNode *number = [self numberLiteralForReturnedExpression:expression
+                                                                          error:&error];
+        XCTAssertNil(error, @"Unexpected parse error for %@: %@", expression, error);
+        XCTAssertNotNil(number);
+        XCTAssertEqualWithAccuracy(number.value.doubleValue, 42.0, 0.000001);
+        XCTAssertEqual(number.lineNumber, 3U);
+        XCTAssertEqual(number.columnNumber, 12U);
+    }
+}
+
+- (void)test_parseTokens_negativeLiteralAcrossNewline_returnsError {
+    NSArray<NSString *> *expressions = @[@"-\n42", @"@-\n42"];
+    for (NSString *expression in expressions) {
+        NSError *error = nil;
+        ASNumberLiteralNode *number = [self numberLiteralForReturnedExpression:expression
+                                                                          error:&error];
+        XCTAssertNil(number, @"Newlines must not be accepted in %@", expression);
+        XCTAssertNotNil(error);
+        XCTAssertEqualObjects(error.domain, ASParserErrorDomain);
+    }
+}
+
+- (void)test_parseTokens_minusBeforeNonNumericExpression_returnsError {
+    NSArray<NSString *> *expressions = @[@"-value", @"--42", @"@--42", @"@-value"];
+    for (NSString *expression in expressions) {
+        NSError *error = nil;
+        ASNumberLiteralNode *number = [self numberLiteralForReturnedExpression:expression
+                                                                          error:&error];
+        XCTAssertNil(number, @"General unary minus must remain invalid for %@", expression);
+        XCTAssertNotNil(error);
+        XCTAssertEqualObjects(error.domain, ASParserErrorDomain);
+        XCTAssertEqual(error.code, ASParserErrorUnexpectedToken);
+    }
+}
+
+- (void)test_parseTokens_unmatchedMinus_isNotConsumed {
+    NSError *error = nil;
+    ASNumberLiteralNode *number = [self numberLiteralForReturnedExpression:@"- value"
+                                                                      error:&error];
+    XCTAssertNil(number);
+    XCTAssertNotNil(error);
+    XCTAssertTrue([error.localizedDescription containsString:@"line 3, column 12"],
+                  @"The error should point to the unconsumed minus sign: %@", error);
 }
 
 @end

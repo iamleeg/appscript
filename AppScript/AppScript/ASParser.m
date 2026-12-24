@@ -807,6 +807,20 @@ NSString * const ASParserErrorDomain = @"ASParserErrorDomain";
 // Expression
 // ---------------------------------------------------------------------------
 
+/// Consumes a minus sign and its following number token, which the caller has
+/// already matched with `peekAhead:1`. The location token is the minus sign for
+/// a bare literal or the @ sign for a boxed literal.
+static ASNumberLiteralNode *ASConsumeNegativeNumberLiteral(ASParseState *state,
+                                                            ASToken *locationToken) {
+    [state consume]; // -
+    ASToken *numTok = [state consume];
+    NSString *negativeText = [@"-" stringByAppendingString:numTok.text];
+    NSNumber *value = @([negativeText doubleValue]);
+    return [[ASNumberLiteralNode alloc] initWithValue:value
+                                                 line:locationToken.line
+                                               column:locationToken.column];
+}
+
 - (nullable ASASTNode *)parseExpression:(ASParseState *)state
                                   error:(NSError **)error {
     ASToken *tok = [state current];
@@ -821,7 +835,7 @@ NSString * const ASParserErrorDomain = @"ASParserErrorDomain";
         return [self parseBlockLiteral:state error:error];
     }
 
-    // @ prefix: @"string", @[array], @{dict}, @42 (number boxed)
+    // @ prefix: @"string", @[array], @{dict}, @42 or @-42 (number boxed)
     if ([state currentIs:ASTokenTypeAt]) {
         return [self parseAtExpression:state error:error];
     }
@@ -847,6 +861,13 @@ NSString * const ASParserErrorDomain = @"ASParserErrorDomain";
         return [[ASStringLiteralNode alloc] initWithValue:unescaped
                                                      line:strTok.line
                                                    column:strTok.column];
+    }
+
+    // Negative number literal: -42 or -3.14. This is literal syntax, not
+    // general unary minus, so the following token must be a number on the same line.
+    if ([state currentIs:ASTokenTypeMinus] &&
+        [state peekAhead:1].type == ASTokenTypeNumberLiteral) {
+        return ASConsumeNegativeNumberLiteral(state, [state current]);
     }
 
     // Number literal
@@ -929,13 +950,13 @@ NSString * const ASParserErrorDomain = @"ASParserErrorDomain";
 }
 
 // ---------------------------------------------------------------------------
-// @ expression: @"...", @[...], @{...}
+// @ expression: @"...", @[...], @{...}, @42, @-42
 // ---------------------------------------------------------------------------
 
 - (nullable ASASTNode *)parseAtExpression:(ASParseState *)state
                                     error:(NSError **)error {
     // The lexer already produces ASTokenTypeStringLiteral for @"..." so we
-    // should only get here for @[ or @{.
+    // should only get here for @[...], @{...}, or boxed numbers.
     ASToken *atToken = [state consume]; // @
     NSUInteger line = atToken.line;
     NSUInteger column = atToken.column;
@@ -1006,6 +1027,12 @@ NSString * const ASParserErrorDomain = @"ASParserErrorDomain";
                                                       values:[values copy]
                                                         line:line
                                                       column:column];
+    }
+
+    // @-42 — boxed negative number, with the node located at the @ sign.
+    if ([state currentIs:ASTokenTypeMinus] &&
+        [state peekAhead:1].type == ASTokenTypeNumberLiteral) {
+        return ASConsumeNegativeNumberLiteral(state, atToken);
     }
 
     // @42 — boxed number (rare but possible)

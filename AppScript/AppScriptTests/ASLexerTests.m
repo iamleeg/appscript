@@ -392,4 +392,46 @@
     XCTAssertEqualObjects(tokens[0].text, @"superman");
 }
 
+// ---------------------------------------------------------------------------
+// Negative numeric literal characterization (the parser folds these tokens)
+// ---------------------------------------------------------------------------
+
+- (void)test_tokenize_bareNegativeNumber_preservesSeparateMinusAndNumberTokens {
+    NSArray<ASToken *> *tokens = [self tokensForSource:@"-42"];
+    XCTAssertEqual(tokens.count, 3U);
+    XCTAssertEqual(tokens[0].type, ASTokenTypeMinus);
+    XCTAssertEqualObjects(tokens[0].text, @"-");
+    XCTAssertEqual(tokens[0].column, 1U);
+    XCTAssertEqual(tokens[1].type, ASTokenTypeNumberLiteral);
+    XCTAssertEqualObjects(tokens[1].text, @"42");
+    XCTAssertEqual(tokens[1].column, 2U);
+    XCTAssertEqual(tokens[2].type, ASTokenTypeEOF);
+}
+
+- (void)test_tokenize_boxedNegativeNumber_discardsSameLineWhitespace {
+    NSArray<ASToken *> *tokens = [self tokensForSource:@"@- 3.14"];
+    XCTAssertEqual(tokens.count, 4U);
+    XCTAssertEqual(tokens[0].type, ASTokenTypeAt);
+    XCTAssertEqual(tokens[0].column, 1U);
+    XCTAssertEqual(tokens[1].type, ASTokenTypeMinus);
+    XCTAssertEqual(tokens[1].column, 2U);
+    XCTAssertEqual(tokens[2].type, ASTokenTypeNumberLiteral);
+    XCTAssertEqualObjects(tokens[2].text, @"3.14");
+    XCTAssertEqual(tokens[2].column, 4U);
+    XCTAssertEqual(tokens[3].type, ASTokenTypeEOF);
+}
+
+- (void)test_tokenize_minusAndNumberAcrossNewline_preservesNewlineToken {
+    NSArray<ASToken *> *tokens = [self tokensForSource:@"-\n42"];
+    XCTAssertEqual(tokens.count, 4U);
+    XCTAssertEqual(tokens[0].type, ASTokenTypeMinus);
+    XCTAssertEqual(tokens[0].line, 1U);
+    XCTAssertEqual(tokens[1].type, ASTokenTypeNewline);
+    XCTAssertEqual(tokens[2].type, ASTokenTypeNumberLiteral);
+    XCTAssertEqualObjects(tokens[2].text, @"42");
+    XCTAssertEqual(tokens[2].line, 2U);
+    XCTAssertEqual(tokens[2].column, 1U);
+    XCTAssertEqual(tokens[3].type, ASTokenTypeEOF);
+}
+
 @end

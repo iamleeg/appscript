@@ -65,6 +65,7 @@
 		98FF10092F685549009B7C9A /* ffiw64_x86_64.c in Sources */ = {isa = PBXBuildFile; fileRef = 98FF10192F685549009B7C9A /* ffiw64_x86_64.c */; settings = {COMPILER_FLAGS = "-w -Xanalyzer -analyzer-disable-all-checks"; }; };
 		98FF100A2F685549009B7C9A /* unix64_x86_64.S in Sources */ = {isa = PBXBuildFile; fileRef = 98FF101A2F685549009B7C9A /* unix64_x86_64.S */; };
 		98FF100B2F685549009B7C9A /* win64_x86_64.S in Sources */ = {isa = PBXBuildFile; fileRef = 98FF101B2F685549009B7C9A /* win64_x86_64.S */; };
+		A02B159D66504C7894CFC79D /* NegativeNumbers.expected in Resources */ = {isa = PBXBuildFile; fileRef = DB19CDFF418649CF93651B44 /* NegativeNumbers.expected */; };
 		A23164927FD11C97590F126D /* ConditionalFlow.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 49CF0A3B98B027E03DA32A96 /* ConditionalFlow.appscript */; };
 		A2CCDDCC332BF5358ADA823A /* NilTesting.expected in Resources */ = {isa = PBXBuildFile; fileRef = 2CAC6CAE5F3BF332EA791DA4 /* NilTesting.expected */; };
 		A5F98AF24CF6882C0A2F184E /* DictionaryLiterals.expected in Resources */ = {isa = PBXBuildFile; fileRef = 7D6ACB8AF75FEB8BA57AA793 /* DictionaryLiterals.expected */; };
@@ -81,6 +82,7 @@
 		C640597D5603A830CCE3EB1D /* NilTesting.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 14FC042F3C3EB52B0C8B06E2 /* NilTesting.appscript */; };
 		C8100E0AB9036782D3D44682 /* BridgeSupportParser.expected in Resources */ = {isa = PBXBuildFile; fileRef = EE043836B6C46F35404C92FD /* BridgeSupportParser.expected */; };
 		C8A25F00308AD8B2E5080F27 /* ProtocolLookup.expected in Resources */ = {isa = PBXBuildFile; fileRef = DF4530E6B45192F269BE454A /* ProtocolLookup.expected */; };
+		D02B9BE66FC843A5BCAAD1BD /* NegativeNumbers.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 19165680D41740719DFAC18F /* NegativeNumbers.appscript */; };
 		D07404B4D8BED030172DFC36 /* NumberLiterals.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 2314FAFD4982C898A804858B /* NumberLiterals.appscript */; };
 		D1BC4C5CDBA53BB815683DFD /* Arithmetic.expected in Resources */ = {isa = PBXBuildFile; fileRef = 26FE3BF769F7E10B534B9357 /* Arithmetic.expected */; };
 		D634F3D7312D0BBFBA17B935 /* FunctionWrapping.expected in Resources */ = {isa = PBXBuildFile; fileRef = 62E1DEF6ABC54A113720DC72 /* FunctionWrapping.expected */; };
@@ -172,6 +174,7 @@
 		16626F1377CE356A40FA49A9 /* ImplicitVars.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = ImplicitVars.expected; sourceTree = "<group>"; };
 		18A3EB13D0298FCE98A3B1BA /* StructArguments.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = StructArguments.expected; sourceTree = "<group>"; };
 		1900BF7A888AC4B98A0A1ABD /* Inheritance.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = Inheritance.appscript; sourceTree = "<group>"; };
+		19165680D41740719DFAC18F /* NegativeNumbers.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = NegativeNumbers.appscript; sourceTree = "<group>"; };
 		19FCABF84ED339271E06636E /* OutError.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = OutError.expected; sourceTree = "<group>"; };
 		1D3E1714238DF07273755B87 /* Categories.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = Categories.appscript; sourceTree = "<group>"; };
 		1D717AF918C2D7B4B65FBB50 /* DoUntil.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = DoUntil.appscript; sourceTree = "<group>"; };
@@ -249,6 +252,7 @@
 		C50958C1C8AD39CD3CB7311E /* ClassProperties.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = ClassProperties.expected; sourceTree = "<group>"; };
 		C8F36F9691474CC7FDF3C62D /* Inheritance.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = Inheritance.expected; sourceTree = "<group>"; };
 		CFF1EA044AB30D61A7EBF3F8 /* MultiClass.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = MultiClass.expected; sourceTree = "<group>"; };
+		DB19CDFF418649CF93651B44 /* NegativeNumbers.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = NegativeNumbers.expected; sourceTree = "<group>"; };
 		DF4530E6B45192F269BE454A /* ProtocolLookup.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = ProtocolLookup.expected; sourceTree = "<group>"; };
 		E649496BFCE279FEBB274DDA /* BlocksNoArgs.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = BlocksNoArgs.expected; sourceTree = "<group>"; };
 		EA1F20DBA9253210DD9AE62D /* ClassMethods.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = ClassMethods.expected; sourceTree = "<group>"; };
@@ -524,6 +528,8 @@
 				5F0D559F2CD1F0D2C3C11D15 /* MessageSends.expected */,
 				A1C7D0B2BA11C83EC036D694 /* MultiClass.appscript */,
 				CFF1EA044AB30D61A7EBF3F8 /* MultiClass.expected */,
+				19165680D41740719DFAC18F /* NegativeNumbers.appscript */,
+				DB19CDFF418649CF93651B44 /* NegativeNumbers.expected */,
 				14FC042F3C3EB52B0C8B06E2 /* NilTesting.appscript */,
 				2CAC6CAE5F3BF332EA791DA4 /* NilTesting.expected */,
 				2314FAFD4982C898A804858B /* NumberLiterals.appscript */,
@@ -788,6 +794,8 @@
 				77F4CA95A919389ED5BAD4C2 /* MessageSends.expected in Resources */,
 				C15FE88ECF08269CEF8A19BF /* MultiClass.appscript in Resources */,
 				929BD14ECEAD828A22999C51 /* MultiClass.expected in Resources */,
+				D02B9BE66FC843A5BCAAD1BD /* NegativeNumbers.appscript in Resources */,
+				A02B159D66504C7894CFC79D /* NegativeNumbers.expected in Resources */,
 				C640597D5603A830CCE3EB1D /* NilTesting.appscript in Resources */,
 				A2CCDDCC332BF5358ADA823A /* NilTesting.expected in Resources */,
 				D07404B4D8BED030172DFC36 /* NumberLiterals.appscript in Resources */,
@@ -887,6 +895,7 @@
 				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/LogicalOperators.appscript",
 				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/MessageSends.appscript",
 				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/MultiClass.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/NegativeNumbers.appscript",
 				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/NilTesting.appscript",
 				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/NumberLiterals.appscript",
 				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/OutError.appscript",
