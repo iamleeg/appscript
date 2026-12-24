@@ -912,7 +912,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/bash;
-			shellScript = "set -e\n\nPYTHON=$(xcrun --find python3)\nGEN_BRIDGE_METADATA=$(xcrun --find gen_bridge_metadata)\nIOS_SDK=$(xcrun --sdk \"$PLATFORM_NAME\" --show-sdk-path)\nBRIDGE_SUPPORT_DIR=\"$TARGET_TEMP_DIR/BridgeSupport\"\nAPP_DIR=\"$TARGET_BUILD_DIR/$PRODUCT_NAME.app\"\n\nmkdir -p \"$BRIDGE_SUPPORT_DIR\" \"$APP_DIR\"\n\nfor FRAMEWORK in Foundation UIKit; do\n    \"$GEN_BRIDGE_METADATA\" -f \"$FRAMEWORK\" --arm64e \\\n        -c \"-isysroot $IOS_SDK\" \\\n        -o \"$BRIDGE_SUPPORT_DIR/$FRAMEWORK.bridgesupport\" \\\n        \"$IOS_SDK/System/Library/Frameworks/$FRAMEWORK.framework/Headers/$FRAMEWORK.h\"\ndone\n\n\"$PYTHON\" \"$SRCROOT/tree_shake_bridgesupport.py\" \\\n    --output-dir \"$APP_DIR\" \\\n    --search-path \"$BRIDGE_SUPPORT_DIR\" \\\n    --search-path \"$SRCROOT/AppScriptHarnessiOS/BridgeSupport\" \\\n    --search-path /System/Library/Frameworks \\\n    --scripts \"$SRCROOT\"/AppScriptHarnessiOS/Scripts/*.appscript\n";
+			shellScript = "set -e\n\nPYTHON=$(xcrun --find python3)\nGEN_BRIDGE_METADATA=$(xcrun --find gen_bridge_metadata)\nIOS_SDK=$(xcrun --sdk \"$PLATFORM_NAME\" --show-sdk-path)\nBRIDGE_SUPPORT_DIR=\"$TARGET_TEMP_DIR/BridgeSupport\"\nAPP_DIR=\"$TARGET_BUILD_DIR/$PRODUCT_NAME.app\"\nMETADATA_ARCH_ARGS=(--arm64e)\n\nif [[ \"$PLATFORM_NAME\" == \"iphonesimulator\" ]]; then\n    # gen_bridge_metadata defaults to x86_64 and has no arm64 simulator option.\n    METADATA_ARCH_ARGS=()\nfi\n\nmkdir -p \"$BRIDGE_SUPPORT_DIR\" \"$APP_DIR\"\n\nfor FRAMEWORK in Foundation UIKit; do\n    \"$GEN_BRIDGE_METADATA\" -f \"$FRAMEWORK\" \"${METADATA_ARCH_ARGS[@]}\" \\\n        -c \"-isysroot $IOS_SDK\" \\\n        -o \"$BRIDGE_SUPPORT_DIR/$FRAMEWORK.bridgesupport\" \\\n        \"$IOS_SDK/System/Library/Frameworks/$FRAMEWORK.framework/Headers/$FRAMEWORK.h\"\ndone\n\n\"$PYTHON\" \"$SRCROOT/tree_shake_bridgesupport.py\" \\\n    --output-dir \"$APP_DIR\" \\\n    --search-path \"$BRIDGE_SUPPORT_DIR\" \\\n    --search-path \"$SRCROOT/AppScriptHarnessiOS/BridgeSupport\" \\\n    --search-path /System/Library/Frameworks \\\n    --scripts \"$SRCROOT\"/AppScriptHarnessiOS/Scripts/*.appscript\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -1011,8 +1011,8 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.chironcodex.AppScriptHarnessiOS;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SUPPORTED_PLATFORMS = iphoneos;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				TARGETED_DEVICE_FAMILY = 1;
 				VALIDATE_PRODUCT = YES;
 			};
@@ -1425,8 +1425,8 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.chironcodex.AppScriptHarnessiOS;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SUPPORTED_PLATFORMS = iphoneos;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
