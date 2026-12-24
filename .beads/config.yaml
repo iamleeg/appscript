@@ -54,3 +54,6 @@
 # - github.repo
 
 # dolt.shared-server: true
+
+sync:
+    remote: "git+ssh://git@codeberg.org/leeg/appscript.git"
