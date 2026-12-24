@@ -44,7 +44,7 @@ typedef struct {
 
 static inline NSUInteger ASBlockCacheHash(Class cls, SEL sel, NSUInteger argIndex, BOOL isClassMethod) {
     uintptr_t h = (uintptr_t)cls;
-    h ^= ((uintptr_t)sel * (uintptr_t)2654435761UL);
+    h ^= ((uintptr_t)sel_getName(sel) * (uintptr_t)2654435761UL);
     h ^= (h >> 16);
     h ^= (argIndex * 31) ^ (isClassMethod ? 1 : 0);
     return (NSUInteger)(h & AS_BLOCK_CACHE_MASK);

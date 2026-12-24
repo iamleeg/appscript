@@ -591,7 +591,7 @@ static void ASSelectorSetFree(ASSelectorSet *set) {
 }
 
 static inline NSUInteger ASSelectorHash(SEL sel, NSUInteger mask) {
-    uintptr_t h = (uintptr_t)sel;
+    uintptr_t h = (uintptr_t)sel_getName(sel);
     h ^= (h >> 16);
     h *= (uintptr_t)0x45d9f3bUL;
     h ^= (h >> 16);

@@ -522,8 +522,6 @@ static ASLoggingExceptionHandler *ASDefaultExceptionHandler = nil;
 // Message send
 // ---------------------------------------------------------------------------
 
-static BOOL ASSelectorCallsBlock(NSString *selector, NSUInteger argumentCount);
-
 - (nullable id)evaluateMessageSend:(ASMessageSendNode *)node context:(ASExecutionContext *)ctx {
     // Detect super sends before evaluating the receiver as an expression.
     // For super: the actual receiver is self; method lookup starts from
