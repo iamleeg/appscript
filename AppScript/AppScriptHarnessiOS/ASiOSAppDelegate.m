@@ -30,21 +30,26 @@
     UITextView *_resultsView;
 }
 
-- (BOOL)application:(UIApplication *)application
-    didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (void)scene:(UIScene *)scene
+    willConnectToSession:(UISceneSession *)session
+                 options:(UISceneConnectionOptions *)connectionOptions {
 
-    UIWindowScene *scene = (UIWindowScene *)application.connectedScenes.anyObject;
-    self.window = [[UIWindow alloc] initWithWindowScene:scene];
+    UIWindowScene *windowScene = (UIWindowScene *)scene;
+    self.window = [[UIWindow alloc] initWithWindowScene:windowScene];
     self.window.backgroundColor = [UIColor systemBackgroundColor];
 
+    UIViewController *rootViewController = [[UIViewController alloc] init];
+    self.window.rootViewController = rootViewController;
+
     // Results text view fills the screen
-    _resultsView = [[UITextView alloc] initWithFrame:self.window.bounds];
+    _resultsView = [[UITextView alloc] initWithFrame:rootViewController.view.bounds];
+    _resultsView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     _resultsView.editable = NO;
     _resultsView.font = [UIFont monospacedSystemFontOfSize:12 weight:UIFontWeightRegular];
     _resultsView.textColor = [UIColor labelColor];
     _resultsView.backgroundColor = [UIColor systemBackgroundColor];
     _resultsView.textContainerInset = UIEdgeInsetsMake(40, 12, 12, 12);
-    [self.window addSubview:_resultsView];
+    [rootViewController.view addSubview:_resultsView];
 
     [self.window makeKeyAndVisible];
 
@@ -55,8 +60,6 @@
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         [self runHarness];
     });
-
-    return YES;
 }
 
 - (void)runHarness {
@@ -80,6 +83,14 @@
                 @"  UIKit: skipped — %@\n", uikitError.localizedDescription]];
         } else {
             [self appendOutput:@"  UIKit: OK\n"];
+        }
+
+        NSError *coreGraphicsError = nil;
+        if (![NSBundle loadBridgeSupportForFramework:@"CoreGraphics" error:&coreGraphicsError]) {
+            [self appendOutput:[NSString stringWithFormat:
+                @"  CoreGraphics: skipped — %@\n", coreGraphicsError.localizedDescription]];
+        } else {
+            [self appendOutput:@"  CoreGraphics: OK\n"];
         }
 
         // --- Load AppScript test scripts ---

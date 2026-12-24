@@ -7,6 +7,50 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		013F4688FD12E6C0E6224D27 /* BlocksNoArgs.expected in Resources */ = {isa = PBXBuildFile; fileRef = E649496BFCE279FEBB274DDA /* BlocksNoArgs.expected */; };
+		0157164950A790ED6F56CCCD /* FunctionWrapping.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 6CB419FFF3BD5E39F29C478C /* FunctionWrapping.appscript */; };
+		060682929A35315C21D3247A /* StructArguments.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 7E65B6391CF1260C52B74BD0 /* StructArguments.appscript */; };
+		07FAAC24B15944B3268FDB70 /* ArrayLiterals.appscript in Resources */ = {isa = PBXBuildFile; fileRef = BE48BF4D7697C7F698942667 /* ArrayLiterals.appscript */; };
+		0A148F894C73F91DD44500C6 /* DoWhile.expected in Resources */ = {isa = PBXBuildFile; fileRef = BF0940BFEC3CCC078C2A4F0D /* DoWhile.expected */; };
+		0A50E9F71769F56E9EA04BC8 /* StringLiterals.appscript in Resources */ = {isa = PBXBuildFile; fileRef = C3F17DF1672F776B41C69F07 /* StringLiterals.appscript */; };
+		0BE8AF9F88752960483BEC88 /* BlockCapture.appscript in Resources */ = {isa = PBXBuildFile; fileRef = AB9658AC4342427227FC9630 /* BlockCapture.appscript */; };
+		0E41AB15ED9822FB6E362485 /* UnaryMinus.expected in Resources */ = {isa = PBXBuildFile; fileRef = EB4F887BA6290798D119EF36 /* UnaryMinus.expected */; };
+		0E5CEC18F3EFCB9DE753A3A2 /* BlocksTyped.expected in Resources */ = {isa = PBXBuildFile; fileRef = 4D40E5A6A5CC234622CE6DEF /* BlocksTyped.expected */; };
+		15EF4211C4E58AE462A567FF /* ClassProperties.expected in Resources */ = {isa = PBXBuildFile; fileRef = C50958C1C8AD39CD3CB7311E /* ClassProperties.expected */; };
+		1C1E4E4008F111C4B13EE45B /* BlockSelf.expected in Resources */ = {isa = PBXBuildFile; fileRef = 4D1A3C414D14B3635323D5C7 /* BlockSelf.expected */; };
+		28285C174E506B2B2500BB6D /* BlockSelf.appscript in Resources */ = {isa = PBXBuildFile; fileRef = F7800495993E49CD25DB8640 /* BlockSelf.appscript */; };
+		2AA12515ECD739CAA0989A7B /* DoUntil.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 1D717AF918C2D7B4B65FBB50 /* DoUntil.appscript */; };
+		2C87BADD976B84AF54920A84 /* ConstantAccess.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 49739383F51BA21DBB13BD73 /* ConstantAccess.appscript */; };
+		2C9703B6FCD6D6B91DFC0A32 /* ASTestCase.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 30BAE704C0EF721FD2D9FFBB /* ASTestCase.appscript */; };
+		2E52CCB1B7BB62FDB5072BE1 /* GeometryFunctions.expected in Resources */ = {isa = PBXBuildFile; fileRef = 38EEA69DF6CF5D6CAC710D9A /* GeometryFunctions.expected */; };
+		2FD8DA6DC9A3ED56FB494D27 /* Super.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 3D83A375A3982EFDD9802670 /* Super.appscript */; };
+		32246A9A47904B4CC3876BDE /* ImplicitVars.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 892FBFC98D74DCF6A2F6AC93 /* ImplicitVars.appscript */; };
+		327D151A352817DE986A5F4A /* Categories.expected in Resources */ = {isa = PBXBuildFile; fileRef = BF470F154C86F5274D232275 /* Categories.expected */; };
+		38B310FDC27F11ABE8D23F35 /* OutParameters.expected in Resources */ = {isa = PBXBuildFile; fileRef = 67A7A1DA3E3E4BDA1ADA49D6 /* OutParameters.expected */; };
+		405ED75D35CFBBFFB01869F7 /* StructArguments.expected in Resources */ = {isa = PBXBuildFile; fileRef = 18A3EB13D0298FCE98A3B1BA /* StructArguments.expected */; };
+		44E0F2536C851E99D6060AB6 /* BlocksWithArgs.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 87CBE860C00027DDA694ADE8 /* BlocksWithArgs.appscript */; };
+		4B13027AB190AEC22E6A9282 /* TestBridgeSupport.bridgesupport in Resources */ = {isa = PBXBuildFile; fileRef = ABD29F37254CC50808672A1B /* TestBridgeSupport.bridgesupport */; };
+		4CEBF2FA8A0AA1779CCD6A95 /* ASTestResult.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 7AEDE09B1FA830834C36CDDA /* ASTestResult.appscript */; };
+		56F9B0588A66E136A2EB06A8 /* AppScript.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 980EBA012F5F35DD0023077B /* AppScript.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		59E557673B6AD7FE8C7E18E4 /* NumberLiterals.expected in Resources */ = {isa = PBXBuildFile; fileRef = 1F3CB554912EB37B1B506153 /* NumberLiterals.expected */; };
+		626BC19463524FCB4805A6E0 /* BlocksNoArgs.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 1F055166E20674DA26EB6965 /* BlocksNoArgs.appscript */; };
+		6C772B11957376E3CFE6CACF /* Inheritance.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 1900BF7A888AC4B98A0A1ABD /* Inheritance.appscript */; };
+		6D56E28BF9C625444826F979 /* Inheritance.expected in Resources */ = {isa = PBXBuildFile; fileRef = C8F36F9691474CC7FDF3C62D /* Inheritance.expected */; };
+		6F7DFD1C6DED11175AD18B6B /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EECF791D4D2057A6DEF32D0A /* Foundation.framework */; };
+		727E642094C32796A41ABD5B /* LogicalOperators.appscript in Resources */ = {isa = PBXBuildFile; fileRef = B4BD23440CADEA2FC5C5AD0E /* LogicalOperators.appscript */; };
+		74E4298D79D0CBF995169F2C /* Categories.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 1D3E1714238DF07273755B87 /* Categories.appscript */; };
+		77F4CA95A919389ED5BAD4C2 /* MessageSends.expected in Resources */ = {isa = PBXBuildFile; fileRef = 5F0D559F2CD1F0D2C3C11D15 /* MessageSends.expected */; };
+		7F6A5C85B0BC4D1493086599 /* ArrayLiterals.expected in Resources */ = {isa = PBXBuildFile; fileRef = 6EBD498998DE3AD5504CB5D1 /* ArrayLiterals.expected */; };
+		80635601900CF35F25D8FA2A /* ConditionalFlow.expected in Resources */ = {isa = PBXBuildFile; fileRef = 0621E3EBA024B71206C5E380 /* ConditionalFlow.expected */; };
+		811AB22AEAFDAC28D5A240EE /* ClassMethods.expected in Resources */ = {isa = PBXBuildFile; fileRef = EA1F20DBA9253210DD9AE62D /* ClassMethods.expected */; };
+		8393B0BE7C1F33BE05924B42 /* ImplicitVars.expected in Resources */ = {isa = PBXBuildFile; fileRef = 16626F1377CE356A40FA49A9 /* ImplicitVars.expected */; };
+		87AE59200680BA991A812860 /* ClassProperties.appscript in Resources */ = {isa = PBXBuildFile; fileRef = F002187C5036AB81EA52D9A4 /* ClassProperties.appscript */; };
+		89C5551755103348A8693EDC /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 118670E8EF21CA0AB4F4DC0F /* main.m */; };
+		8B00A02181A30766B48E8777 /* BridgeSupportParser.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 5C6D6B5007D0BE6283E13237 /* BridgeSupportParser.appscript */; };
+		929BD14ECEAD828A22999C51 /* MultiClass.expected in Resources */ = {isa = PBXBuildFile; fileRef = CFF1EA044AB30D61A7EBF3F8 /* MultiClass.expected */; };
+		93BD364A947E1F8209CBD48C /* StringEscapes.expected in Resources */ = {isa = PBXBuildFile; fileRef = 81392B3D4E52B0D2419B0A64 /* StringEscapes.expected */; };
+		951F5BE74D93E57999F4BCE7 /* DoUntil.expected in Resources */ = {isa = PBXBuildFile; fileRef = 97911DFB09546870BEAFA981 /* DoUntil.expected */; };
+		95FE3CB29578AC4FB22D0A24 /* GeometryFunctions.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 3672DBD87981E9C01843D39D /* GeometryFunctions.appscript */; };
 		980EBA0D2F5F35DD0023077B /* AppScript.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 980EBA012F5F35DD0023077B /* AppScript.framework */; };
 		98ACC1E32F5F369A0063EA86 /* AppScript.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 980EBA012F5F35DD0023077B /* AppScript.framework */; };
 		98ACC1E42F5F369A0063EA86 /* AppScript.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 980EBA012F5F35DD0023077B /* AppScript.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -21,6 +65,42 @@
 		98FF10092F685549009B7C9A /* ffiw64_x86_64.c in Sources */ = {isa = PBXBuildFile; fileRef = 98FF10192F685549009B7C9A /* ffiw64_x86_64.c */; settings = {COMPILER_FLAGS = "-w -Xanalyzer -analyzer-disable-all-checks"; }; };
 		98FF100A2F685549009B7C9A /* unix64_x86_64.S in Sources */ = {isa = PBXBuildFile; fileRef = 98FF101A2F685549009B7C9A /* unix64_x86_64.S */; };
 		98FF100B2F685549009B7C9A /* win64_x86_64.S in Sources */ = {isa = PBXBuildFile; fileRef = 98FF101B2F685549009B7C9A /* win64_x86_64.S */; };
+		A23164927FD11C97590F126D /* ConditionalFlow.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 49CF0A3B98B027E03DA32A96 /* ConditionalFlow.appscript */; };
+		A2CCDDCC332BF5358ADA823A /* NilTesting.expected in Resources */ = {isa = PBXBuildFile; fileRef = 2CAC6CAE5F3BF332EA791DA4 /* NilTesting.expected */; };
+		A5F98AF24CF6882C0A2F184E /* DictionaryLiterals.expected in Resources */ = {isa = PBXBuildFile; fileRef = 7D6ACB8AF75FEB8BA57AA793 /* DictionaryLiterals.expected */; };
+		A77F3BA6B45C03E43205B9A9 /* StringEscapes.appscript in Resources */ = {isa = PBXBuildFile; fileRef = FDBDEAB63773CDFA7AC7E1B4 /* StringEscapes.appscript */; };
+		A9E5E9E1D61D580836D298DB /* AppScript.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 980EBA012F5F35DD0023077B /* AppScript.framework */; };
+		AE0B59AB39917766C994565F /* ClassMethods.appscript in Resources */ = {isa = PBXBuildFile; fileRef = F09C8ED2527535DFEBBBCBE9 /* ClassMethods.appscript */; };
+		AF7FF80B60A65A47E4E9222D /* Variables.expected in Resources */ = {isa = PBXBuildFile; fileRef = 789C7E078E40B3505A80E43F /* Variables.expected */; };
+		B7DF1F02D5F1E875E9E8165E /* OutError.expected in Resources */ = {isa = PBXBuildFile; fileRef = 19FCABF84ED339271E06636E /* OutError.expected */; };
+		B91B28BC775765555E0D989C /* OutParameters.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 4F29AD408ABA28EAA8895E9D /* OutParameters.appscript */; };
+		BB35F1BE1F1E16CD553C420A /* DoWhile.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 5A20E3772D9175B315A93628 /* DoWhile.appscript */; };
+		C09D420B195C045F86DAC3F1 /* UnaryMinus.appscript in Resources */ = {isa = PBXBuildFile; fileRef = ADC4820A5912D37332BFB1C8 /* UnaryMinus.appscript */; };
+		C15FE88ECF08269CEF8A19BF /* MultiClass.appscript in Resources */ = {isa = PBXBuildFile; fileRef = A1C7D0B2BA11C83EC036D694 /* MultiClass.appscript */; };
+		C3B476EBB979A6F6477AD85F /* Arithmetic.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 762509E48F552639C2832B11 /* Arithmetic.appscript */; };
+		C640597D5603A830CCE3EB1D /* NilTesting.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 14FC042F3C3EB52B0C8B06E2 /* NilTesting.appscript */; };
+		C8100E0AB9036782D3D44682 /* BridgeSupportParser.expected in Resources */ = {isa = PBXBuildFile; fileRef = EE043836B6C46F35404C92FD /* BridgeSupportParser.expected */; };
+		C8A25F00308AD8B2E5080F27 /* ProtocolLookup.expected in Resources */ = {isa = PBXBuildFile; fileRef = DF4530E6B45192F269BE454A /* ProtocolLookup.expected */; };
+		D07404B4D8BED030172DFC36 /* NumberLiterals.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 2314FAFD4982C898A804858B /* NumberLiterals.appscript */; };
+		D1BC4C5CDBA53BB815683DFD /* Arithmetic.expected in Resources */ = {isa = PBXBuildFile; fileRef = 26FE3BF769F7E10B534B9357 /* Arithmetic.expected */; };
+		D634F3D7312D0BBFBA17B935 /* FunctionWrapping.expected in Resources */ = {isa = PBXBuildFile; fileRef = 62E1DEF6ABC54A113720DC72 /* FunctionWrapping.expected */; };
+		DAD61B84AEDCC5A057FFFD4C /* ProtocolLookup.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 5D0F66B5A2CDC02BBEB26300 /* ProtocolLookup.appscript */; };
+		DB2B40C445591AF1B8F6B024 /* ConstantAccess.expected in Resources */ = {isa = PBXBuildFile; fileRef = 49B625AD5C94996CCA863A98 /* ConstantAccess.expected */; };
+		E041A8BB2C747C12FC8BDA27 /* ReturnValues.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 0D12E540A856F1C2C9803B47 /* ReturnValues.appscript */; };
+		E164AE696F03E33CCB60177D /* ASiOSAppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 0E902E511445328FE9E430D0 /* ASiOSAppDelegate.m */; };
+		E2C809A4D14B945220C4B5CB /* ASTestRunner.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 20A1AB5205FE97276B9939B5 /* ASTestRunner.appscript */; };
+		E401E8BA7B5CC7F63E716F35 /* DictionaryLiterals.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 2F334918EE4BD519979F06CA /* DictionaryLiterals.appscript */; };
+		E484F5E6BF35D53EB8465156 /* BlockCapture.expected in Resources */ = {isa = PBXBuildFile; fileRef = 6651AD9E5DC01642B269ACC8 /* BlockCapture.expected */; };
+		E7911007F18A6D9FCE023C0B /* Variables.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 405BCA41401315891F87EA9B /* Variables.appscript */; };
+		ECEB9238667D91E9FFCF92E0 /* BlocksTyped.appscript in Resources */ = {isa = PBXBuildFile; fileRef = F769B4FDBA4A2A60248F0182 /* BlocksTyped.appscript */; };
+		EE062B378EB900C78875FBE3 /* LogicalOperators.expected in Resources */ = {isa = PBXBuildFile; fileRef = 104A0552163AD4D0B33A440A /* LogicalOperators.expected */; };
+		EEC43732EE07A8431B9C05D9 /* MessageSends.appscript in Resources */ = {isa = PBXBuildFile; fileRef = 60F1E7352F5808C2B69332A9 /* MessageSends.appscript */; };
+		F0441F9DFF984172614DB186 /* OutError.appscript in Resources */ = {isa = PBXBuildFile; fileRef = A16241B9A9BBBBDD9C5CBE4A /* OutError.appscript */; };
+		F3BD6CC9EAC2B5E62EEE7EC3 /* Super.expected in Resources */ = {isa = PBXBuildFile; fileRef = 0159813CD3112A24CA064945 /* Super.expected */; };
+		F45A5E975A782EBD37062AF1 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 40A18316A546384FA7997F5F /* UIKit.framework */; };
+		F8FBFBED470E1726430722AD /* StringLiterals.expected in Resources */ = {isa = PBXBuildFile; fileRef = 4EA9C17BBDAD4C976DDE9DBA /* StringLiterals.expected */; };
+		FA5B71E2E48FD15E3E39DCAB /* BlocksWithArgs.expected in Resources */ = {isa = PBXBuildFile; fileRef = BB53DB1BADE559107441000D /* BlocksWithArgs.expected */; };
+		FB6FB0F21DFEE649F5D6D9DD /* ReturnValues.expected in Resources */ = {isa = PBXBuildFile; fileRef = 052B07C8BE9E979286F1B334 /* ReturnValues.expected */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -45,6 +125,13 @@
 			remoteGlobalIDString = 980EBA002F5F35DD0023077B;
 			remoteInfo = AppScript;
 		};
+		C5052AF2337DF43340814A66 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 980EB9F82F5F35DD0023077B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 980EBA002F5F35DD0023077B;
+			remoteInfo = AppScript;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -59,9 +146,77 @@
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AC451140371782FFA6D2E666 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				56F9B0588A66E136A2EB06A8 /* AppScript.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0159813CD3112A24CA064945 /* Super.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = Super.expected; sourceTree = "<group>"; };
+		052B07C8BE9E979286F1B334 /* ReturnValues.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = ReturnValues.expected; sourceTree = "<group>"; };
+		0621E3EBA024B71206C5E380 /* ConditionalFlow.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = ConditionalFlow.expected; sourceTree = "<group>"; };
+		0B9A24C4352A3E78FF92B3BB /* AppScriptHarnessiOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AppScriptHarnessiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0D12E540A856F1C2C9803B47 /* ReturnValues.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = ReturnValues.appscript; sourceTree = "<group>"; };
+		0E902E511445328FE9E430D0 /* ASiOSAppDelegate.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ASiOSAppDelegate.m; sourceTree = "<group>"; };
+		104A0552163AD4D0B33A440A /* LogicalOperators.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = LogicalOperators.expected; sourceTree = "<group>"; };
+		118670E8EF21CA0AB4F4DC0F /* main.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
+		14FC042F3C3EB52B0C8B06E2 /* NilTesting.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = NilTesting.appscript; sourceTree = "<group>"; };
+		16626F1377CE356A40FA49A9 /* ImplicitVars.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = ImplicitVars.expected; sourceTree = "<group>"; };
+		18A3EB13D0298FCE98A3B1BA /* StructArguments.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = StructArguments.expected; sourceTree = "<group>"; };
+		1900BF7A888AC4B98A0A1ABD /* Inheritance.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = Inheritance.appscript; sourceTree = "<group>"; };
+		19FCABF84ED339271E06636E /* OutError.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = OutError.expected; sourceTree = "<group>"; };
+		1D3E1714238DF07273755B87 /* Categories.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = Categories.appscript; sourceTree = "<group>"; };
+		1D717AF918C2D7B4B65FBB50 /* DoUntil.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = DoUntil.appscript; sourceTree = "<group>"; };
+		1F055166E20674DA26EB6965 /* BlocksNoArgs.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = BlocksNoArgs.appscript; sourceTree = "<group>"; };
+		1F3CB554912EB37B1B506153 /* NumberLiterals.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = NumberLiterals.expected; sourceTree = "<group>"; };
+		20A1AB5205FE97276B9939B5 /* ASTestRunner.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = ASTestRunner.appscript; sourceTree = "<group>"; };
+		2314FAFD4982C898A804858B /* NumberLiterals.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = NumberLiterals.appscript; sourceTree = "<group>"; };
+		26FE3BF769F7E10B534B9357 /* Arithmetic.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = Arithmetic.expected; sourceTree = "<group>"; };
+		2CAC6CAE5F3BF332EA791DA4 /* NilTesting.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = NilTesting.expected; sourceTree = "<group>"; };
+		2F1B017A7B012712BC9276A7 /* ASiOSAppDelegate.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = ASiOSAppDelegate.h; sourceTree = "<group>"; };
+		2F334918EE4BD519979F06CA /* DictionaryLiterals.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = DictionaryLiterals.appscript; sourceTree = "<group>"; };
+		30BAE704C0EF721FD2D9FFBB /* ASTestCase.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = ASTestCase.appscript; sourceTree = "<group>"; };
+		3672DBD87981E9C01843D39D /* GeometryFunctions.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = GeometryFunctions.appscript; sourceTree = "<group>"; };
+		38EEA69DF6CF5D6CAC710D9A /* GeometryFunctions.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = GeometryFunctions.expected; sourceTree = "<group>"; };
+		3D83A375A3982EFDD9802670 /* Super.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = Super.appscript; sourceTree = "<group>"; };
+		405BCA41401315891F87EA9B /* Variables.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = Variables.appscript; sourceTree = "<group>"; };
+		40A18316A546384FA7997F5F /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		49739383F51BA21DBB13BD73 /* ConstantAccess.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = ConstantAccess.appscript; sourceTree = "<group>"; };
+		49B625AD5C94996CCA863A98 /* ConstantAccess.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = ConstantAccess.expected; sourceTree = "<group>"; };
+		49CF0A3B98B027E03DA32A96 /* ConditionalFlow.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = ConditionalFlow.appscript; sourceTree = "<group>"; };
+		4C7A5B60DE59B83B54DEF7FD /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		4D1A3C414D14B3635323D5C7 /* BlockSelf.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = BlockSelf.expected; sourceTree = "<group>"; };
+		4D40E5A6A5CC234622CE6DEF /* BlocksTyped.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = BlocksTyped.expected; sourceTree = "<group>"; };
+		4EA9C17BBDAD4C976DDE9DBA /* StringLiterals.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = StringLiterals.expected; sourceTree = "<group>"; };
+		4F29AD408ABA28EAA8895E9D /* OutParameters.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = OutParameters.appscript; sourceTree = "<group>"; };
+		5A20E3772D9175B315A93628 /* DoWhile.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = DoWhile.appscript; sourceTree = "<group>"; };
+		5C6D6B5007D0BE6283E13237 /* BridgeSupportParser.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = BridgeSupportParser.appscript; sourceTree = "<group>"; };
+		5D0F66B5A2CDC02BBEB26300 /* ProtocolLookup.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = ProtocolLookup.appscript; sourceTree = "<group>"; };
+		5F0D559F2CD1F0D2C3C11D15 /* MessageSends.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = MessageSends.expected; sourceTree = "<group>"; };
+		60F1E7352F5808C2B69332A9 /* MessageSends.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = MessageSends.appscript; sourceTree = "<group>"; };
+		62E1DEF6ABC54A113720DC72 /* FunctionWrapping.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = FunctionWrapping.expected; sourceTree = "<group>"; };
+		6651AD9E5DC01642B269ACC8 /* BlockCapture.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = BlockCapture.expected; sourceTree = "<group>"; };
+		67A7A1DA3E3E4BDA1ADA49D6 /* OutParameters.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = OutParameters.expected; sourceTree = "<group>"; };
+		6CB419FFF3BD5E39F29C478C /* FunctionWrapping.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = FunctionWrapping.appscript; sourceTree = "<group>"; };
+		6EBD498998DE3AD5504CB5D1 /* ArrayLiterals.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = ArrayLiterals.expected; sourceTree = "<group>"; };
+		721518B126357FE4425D96DB /* ASTestRunner.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = ASTestRunner.h; sourceTree = "<group>"; };
+		762509E48F552639C2832B11 /* Arithmetic.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = Arithmetic.appscript; sourceTree = "<group>"; };
+		789C7E078E40B3505A80E43F /* Variables.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = Variables.expected; sourceTree = "<group>"; };
+		7AEDE09B1FA830834C36CDDA /* ASTestResult.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = ASTestResult.appscript; sourceTree = "<group>"; };
+		7D6ACB8AF75FEB8BA57AA793 /* DictionaryLiterals.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = DictionaryLiterals.expected; sourceTree = "<group>"; };
+		7E65B6391CF1260C52B74BD0 /* StructArguments.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = StructArguments.appscript; sourceTree = "<group>"; };
+		81392B3D4E52B0D2419B0A64 /* StringEscapes.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = StringEscapes.expected; sourceTree = "<group>"; };
+		87CBE860C00027DDA694ADE8 /* BlocksWithArgs.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = BlocksWithArgs.appscript; sourceTree = "<group>"; };
+		892FBFC98D74DCF6A2F6AC93 /* ImplicitVars.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = ImplicitVars.appscript; sourceTree = "<group>"; };
+		97911DFB09546870BEAFA981 /* DoUntil.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = DoUntil.expected; sourceTree = "<group>"; };
 		980EBA012F5F35DD0023077B /* AppScript.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = AppScript.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		980EBA0C2F5F35DD0023077B /* AppScriptTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AppScriptTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		980EBA1F2F5F36220023077B /* AppScriptHarness.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AppScriptHarness.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -80,6 +235,31 @@
 		98FF10192F685549009B7C9A /* ffiw64_x86_64.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = ffiw64_x86_64.c; path = ../vendor/libffi/darwin_osx/src/x86/ffiw64_x86_64.c; sourceTree = SOURCE_ROOT; };
 		98FF101A2F685549009B7C9A /* unix64_x86_64.S */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.asm; name = unix64_x86_64.S; path = ../vendor/libffi/darwin_osx/src/x86/unix64_x86_64.S; sourceTree = SOURCE_ROOT; };
 		98FF101B2F685549009B7C9A /* win64_x86_64.S */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.asm; name = win64_x86_64.S; path = ../vendor/libffi/darwin_osx/src/x86/win64_x86_64.S; sourceTree = SOURCE_ROOT; };
+		A16241B9A9BBBBDD9C5CBE4A /* OutError.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = OutError.appscript; sourceTree = "<group>"; };
+		A1C7D0B2BA11C83EC036D694 /* MultiClass.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = MultiClass.appscript; sourceTree = "<group>"; };
+		AB9658AC4342427227FC9630 /* BlockCapture.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = BlockCapture.appscript; sourceTree = "<group>"; };
+		ABD29F37254CC50808672A1B /* TestBridgeSupport.bridgesupport */ = {isa = PBXFileReference; includeInIndex = 1; path = TestBridgeSupport.bridgesupport; sourceTree = "<group>"; };
+		ADC4820A5912D37332BFB1C8 /* UnaryMinus.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = UnaryMinus.appscript; sourceTree = "<group>"; };
+		B4BD23440CADEA2FC5C5AD0E /* LogicalOperators.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = LogicalOperators.appscript; sourceTree = "<group>"; };
+		BB53DB1BADE559107441000D /* BlocksWithArgs.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = BlocksWithArgs.expected; sourceTree = "<group>"; };
+		BE48BF4D7697C7F698942667 /* ArrayLiterals.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = ArrayLiterals.appscript; sourceTree = "<group>"; };
+		BF0940BFEC3CCC078C2A4F0D /* DoWhile.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = DoWhile.expected; sourceTree = "<group>"; };
+		BF470F154C86F5274D232275 /* Categories.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = Categories.expected; sourceTree = "<group>"; };
+		C3F17DF1672F776B41C69F07 /* StringLiterals.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = StringLiterals.appscript; sourceTree = "<group>"; };
+		C50958C1C8AD39CD3CB7311E /* ClassProperties.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = ClassProperties.expected; sourceTree = "<group>"; };
+		C8F36F9691474CC7FDF3C62D /* Inheritance.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = Inheritance.expected; sourceTree = "<group>"; };
+		CFF1EA044AB30D61A7EBF3F8 /* MultiClass.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = MultiClass.expected; sourceTree = "<group>"; };
+		DF4530E6B45192F269BE454A /* ProtocolLookup.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = ProtocolLookup.expected; sourceTree = "<group>"; };
+		E649496BFCE279FEBB274DDA /* BlocksNoArgs.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = BlocksNoArgs.expected; sourceTree = "<group>"; };
+		EA1F20DBA9253210DD9AE62D /* ClassMethods.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = ClassMethods.expected; sourceTree = "<group>"; };
+		EB4F887BA6290798D119EF36 /* UnaryMinus.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = UnaryMinus.expected; sourceTree = "<group>"; };
+		EE043836B6C46F35404C92FD /* BridgeSupportParser.expected */ = {isa = PBXFileReference; includeInIndex = 1; path = BridgeSupportParser.expected; sourceTree = "<group>"; };
+		EECF791D4D2057A6DEF32D0A /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
+		F002187C5036AB81EA52D9A4 /* ClassProperties.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = ClassProperties.appscript; sourceTree = "<group>"; };
+		F09C8ED2527535DFEBBBCBE9 /* ClassMethods.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = ClassMethods.appscript; sourceTree = "<group>"; };
+		F769B4FDBA4A2A60248F0182 /* BlocksTyped.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = BlocksTyped.appscript; sourceTree = "<group>"; };
+		F7800495993E49CD25DB8640 /* BlockSelf.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = BlockSelf.appscript; sourceTree = "<group>"; };
+		FDBDEAB63773CDFA7AC7E1B4 /* StringEscapes.appscript */ = {isa = PBXFileReference; includeInIndex = 1; path = StringEscapes.appscript; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -155,22 +335,38 @@
 		};
 		980EBA102F5F35DD0023077B /* AppScriptTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = AppScriptTests;
 			sourceTree = "<group>";
 		};
 		980EBA202F5F36220023077B /* AppScriptHarness */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = AppScriptHarness;
 			sourceTree = "<group>";
 		};
 		980EBA3C2F5F36230023077B /* AppScriptHarnessUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = AppScriptHarnessUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		80CA3AFAE659F1DCDACDC877 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6F7DFD1C6DED11175AD18B6B /* Foundation.framework in Frameworks */,
+				A9E5E9E1D61D580836D298DB /* AppScript.framework in Frameworks */,
+				F45A5E975A782EBD37062AF1 /* UIKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		980EB9FE2F5F35DD0023077B /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -204,6 +400,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		5249BB20D85622C0ED66BADA /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				EECF791D4D2057A6DEF32D0A /* Foundation.framework */,
+				40A18316A546384FA7997F5F /* UIKit.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
 		980EB9F72F5F35DD0023077B = {
 			isa = PBXGroup;
 			children = (
@@ -215,6 +420,7 @@
 				980EBA3C2F5F36230023077B /* AppScriptHarnessUITests */,
 				98ACC1E22F5F369A0063EA86 /* Frameworks */,
 				980EBA022F5F35DD0023077B /* Products */,
+				C9FE40961EDB2D736472C9A1 /* AppScriptHarnessiOS */,
 			);
 			sourceTree = "<group>";
 		};
@@ -225,6 +431,7 @@
 				980EBA0C2F5F35DD0023077B /* AppScriptTests.xctest */,
 				980EBA1F2F5F36220023077B /* AppScriptHarness.app */,
 				980EBA392F5F36230023077B /* AppScriptHarnessUITests.xctest */,
+				0B9A24C4352A3E78FF92B3BB /* AppScriptHarnessiOS.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -232,6 +439,7 @@
 		98ACC1E22F5F369A0063EA86 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				5249BB20D85622C0ED66BADA /* iOS */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -264,6 +472,102 @@
 			name = libffi;
 			sourceTree = "<group>";
 		};
+		C833514FFDA5BDEBFD69D823 /* Scripts */ = {
+			isa = PBXGroup;
+			children = (
+				30BAE704C0EF721FD2D9FFBB /* ASTestCase.appscript */,
+				7AEDE09B1FA830834C36CDDA /* ASTestResult.appscript */,
+				20A1AB5205FE97276B9939B5 /* ASTestRunner.appscript */,
+				762509E48F552639C2832B11 /* Arithmetic.appscript */,
+				26FE3BF769F7E10B534B9357 /* Arithmetic.expected */,
+				BE48BF4D7697C7F698942667 /* ArrayLiterals.appscript */,
+				6EBD498998DE3AD5504CB5D1 /* ArrayLiterals.expected */,
+				AB9658AC4342427227FC9630 /* BlockCapture.appscript */,
+				6651AD9E5DC01642B269ACC8 /* BlockCapture.expected */,
+				F7800495993E49CD25DB8640 /* BlockSelf.appscript */,
+				4D1A3C414D14B3635323D5C7 /* BlockSelf.expected */,
+				1F055166E20674DA26EB6965 /* BlocksNoArgs.appscript */,
+				E649496BFCE279FEBB274DDA /* BlocksNoArgs.expected */,
+				F769B4FDBA4A2A60248F0182 /* BlocksTyped.appscript */,
+				4D40E5A6A5CC234622CE6DEF /* BlocksTyped.expected */,
+				87CBE860C00027DDA694ADE8 /* BlocksWithArgs.appscript */,
+				BB53DB1BADE559107441000D /* BlocksWithArgs.expected */,
+				5C6D6B5007D0BE6283E13237 /* BridgeSupportParser.appscript */,
+				EE043836B6C46F35404C92FD /* BridgeSupportParser.expected */,
+				1D3E1714238DF07273755B87 /* Categories.appscript */,
+				BF470F154C86F5274D232275 /* Categories.expected */,
+				F09C8ED2527535DFEBBBCBE9 /* ClassMethods.appscript */,
+				EA1F20DBA9253210DD9AE62D /* ClassMethods.expected */,
+				F002187C5036AB81EA52D9A4 /* ClassProperties.appscript */,
+				C50958C1C8AD39CD3CB7311E /* ClassProperties.expected */,
+				49CF0A3B98B027E03DA32A96 /* ConditionalFlow.appscript */,
+				0621E3EBA024B71206C5E380 /* ConditionalFlow.expected */,
+				49739383F51BA21DBB13BD73 /* ConstantAccess.appscript */,
+				49B625AD5C94996CCA863A98 /* ConstantAccess.expected */,
+				2F334918EE4BD519979F06CA /* DictionaryLiterals.appscript */,
+				7D6ACB8AF75FEB8BA57AA793 /* DictionaryLiterals.expected */,
+				1D717AF918C2D7B4B65FBB50 /* DoUntil.appscript */,
+				97911DFB09546870BEAFA981 /* DoUntil.expected */,
+				5A20E3772D9175B315A93628 /* DoWhile.appscript */,
+				BF0940BFEC3CCC078C2A4F0D /* DoWhile.expected */,
+				6CB419FFF3BD5E39F29C478C /* FunctionWrapping.appscript */,
+				62E1DEF6ABC54A113720DC72 /* FunctionWrapping.expected */,
+				3672DBD87981E9C01843D39D /* GeometryFunctions.appscript */,
+				38EEA69DF6CF5D6CAC710D9A /* GeometryFunctions.expected */,
+				892FBFC98D74DCF6A2F6AC93 /* ImplicitVars.appscript */,
+				16626F1377CE356A40FA49A9 /* ImplicitVars.expected */,
+				1900BF7A888AC4B98A0A1ABD /* Inheritance.appscript */,
+				C8F36F9691474CC7FDF3C62D /* Inheritance.expected */,
+				B4BD23440CADEA2FC5C5AD0E /* LogicalOperators.appscript */,
+				104A0552163AD4D0B33A440A /* LogicalOperators.expected */,
+				60F1E7352F5808C2B69332A9 /* MessageSends.appscript */,
+				5F0D559F2CD1F0D2C3C11D15 /* MessageSends.expected */,
+				A1C7D0B2BA11C83EC036D694 /* MultiClass.appscript */,
+				CFF1EA044AB30D61A7EBF3F8 /* MultiClass.expected */,
+				14FC042F3C3EB52B0C8B06E2 /* NilTesting.appscript */,
+				2CAC6CAE5F3BF332EA791DA4 /* NilTesting.expected */,
+				2314FAFD4982C898A804858B /* NumberLiterals.appscript */,
+				1F3CB554912EB37B1B506153 /* NumberLiterals.expected */,
+				A16241B9A9BBBBDD9C5CBE4A /* OutError.appscript */,
+				19FCABF84ED339271E06636E /* OutError.expected */,
+				4F29AD408ABA28EAA8895E9D /* OutParameters.appscript */,
+				67A7A1DA3E3E4BDA1ADA49D6 /* OutParameters.expected */,
+				5D0F66B5A2CDC02BBEB26300 /* ProtocolLookup.appscript */,
+				DF4530E6B45192F269BE454A /* ProtocolLookup.expected */,
+				0D12E540A856F1C2C9803B47 /* ReturnValues.appscript */,
+				052B07C8BE9E979286F1B334 /* ReturnValues.expected */,
+				FDBDEAB63773CDFA7AC7E1B4 /* StringEscapes.appscript */,
+				81392B3D4E52B0D2419B0A64 /* StringEscapes.expected */,
+				C3F17DF1672F776B41C69F07 /* StringLiterals.appscript */,
+				4EA9C17BBDAD4C976DDE9DBA /* StringLiterals.expected */,
+				7E65B6391CF1260C52B74BD0 /* StructArguments.appscript */,
+				18A3EB13D0298FCE98A3B1BA /* StructArguments.expected */,
+				3D83A375A3982EFDD9802670 /* Super.appscript */,
+				0159813CD3112A24CA064945 /* Super.expected */,
+				ADC4820A5912D37332BFB1C8 /* UnaryMinus.appscript */,
+				EB4F887BA6290798D119EF36 /* UnaryMinus.expected */,
+				405BCA41401315891F87EA9B /* Variables.appscript */,
+				789C7E078E40B3505A80E43F /* Variables.expected */,
+				ABD29F37254CC50808672A1B /* TestBridgeSupport.bridgesupport */,
+			);
+			name = Scripts;
+			path = Scripts;
+			sourceTree = "<group>";
+		};
+		C9FE40961EDB2D736472C9A1 /* AppScriptHarnessiOS */ = {
+			isa = PBXGroup;
+			children = (
+				118670E8EF21CA0AB4F4DC0F /* main.m */,
+				0E902E511445328FE9E430D0 /* ASiOSAppDelegate.m */,
+				2F1B017A7B012712BC9276A7 /* ASiOSAppDelegate.h */,
+				721518B126357FE4425D96DB /* ASTestRunner.h */,
+				4C7A5B60DE59B83B54DEF7FD /* Info.plist */,
+				C833514FFDA5BDEBFD69D823 /* Scripts */,
+			);
+			name = AppScriptHarnessiOS;
+			path = AppScriptHarnessiOS;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXHeadersBuildPhase section */
@@ -277,6 +581,26 @@
 /* End PBXHeadersBuildPhase section */
 
 /* Begin PBXNativeTarget section */
+		1F62EB0E4C30FF1192D828F9 /* AppScriptHarnessiOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0092F7FDCEF666AD81199D47 /* Build configuration list for PBXNativeTarget "AppScriptHarnessiOS" */;
+			buildPhases = (
+				70C308E897D61BC36B673DEB /* Sources */,
+				80CA3AFAE659F1DCDACDC877 /* Frameworks */,
+				3146ED78AFB4E0B12F94570E /* Resources */,
+				AC451140371782FFA6D2E666 /* Embed Frameworks */,
+				8DE65B9D95D5EB66319C4321 /* Generate BridgeSupport */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CAFD24AACCC4E568BB96C959 /* PBXTargetDependency */,
+			);
+			name = AppScriptHarnessiOS;
+			productName = AppScriptHarnessiOS;
+			productReference = 0B9A24C4352A3E78FF92B3BB /* AppScriptHarnessiOS.app */;
+			productType = "com.apple.product-type.application";
+		};
 		980EBA002F5F35DD0023077B /* AppScript */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 980EBA152F5F35DD0023077B /* Build configuration list for PBXNativeTarget "AppScript" */;
@@ -294,8 +618,6 @@
 				980EBA032F5F35DD0023077B /* AppScript */,
 			);
 			name = AppScript;
-			packageProductDependencies = (
-			);
 			productName = AppScript;
 			productReference = 980EBA012F5F35DD0023077B /* AppScript.framework */;
 			productType = "com.apple.product-type.framework";
@@ -317,8 +639,6 @@
 				980EBA102F5F35DD0023077B /* AppScriptTests */,
 			);
 			name = AppScriptTests;
-			packageProductDependencies = (
-			);
 			productName = AppScriptTests;
 			productReference = 980EBA0C2F5F35DD0023077B /* AppScriptTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -341,8 +661,6 @@
 				980EBA202F5F36220023077B /* AppScriptHarness */,
 			);
 			name = AppScriptHarness;
-			packageProductDependencies = (
-			);
 			productName = AppScriptHarness;
 			productReference = 980EBA1F2F5F36220023077B /* AppScriptHarness.app */;
 			productType = "com.apple.product-type.application";
@@ -364,8 +682,6 @@
 				980EBA3C2F5F36230023077B /* AppScriptHarnessUITests */,
 			);
 			name = AppScriptHarnessUITests;
-			packageProductDependencies = (
-			);
 			productName = AppScriptHarnessUITests;
 			productReference = 980EBA392F5F36230023077B /* AppScriptHarnessUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
@@ -413,11 +729,93 @@
 				980EBA0B2F5F35DD0023077B /* AppScriptTests */,
 				980EBA1E2F5F36220023077B /* AppScriptHarness */,
 				980EBA382F5F36230023077B /* AppScriptHarnessUITests */,
+				1F62EB0E4C30FF1192D828F9 /* AppScriptHarnessiOS */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		3146ED78AFB4E0B12F94570E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2C9703B6FCD6D6B91DFC0A32 /* ASTestCase.appscript in Resources */,
+				4CEBF2FA8A0AA1779CCD6A95 /* ASTestResult.appscript in Resources */,
+				E2C809A4D14B945220C4B5CB /* ASTestRunner.appscript in Resources */,
+				C3B476EBB979A6F6477AD85F /* Arithmetic.appscript in Resources */,
+				D1BC4C5CDBA53BB815683DFD /* Arithmetic.expected in Resources */,
+				07FAAC24B15944B3268FDB70 /* ArrayLiterals.appscript in Resources */,
+				7F6A5C85B0BC4D1493086599 /* ArrayLiterals.expected in Resources */,
+				0BE8AF9F88752960483BEC88 /* BlockCapture.appscript in Resources */,
+				E484F5E6BF35D53EB8465156 /* BlockCapture.expected in Resources */,
+				28285C174E506B2B2500BB6D /* BlockSelf.appscript in Resources */,
+				1C1E4E4008F111C4B13EE45B /* BlockSelf.expected in Resources */,
+				626BC19463524FCB4805A6E0 /* BlocksNoArgs.appscript in Resources */,
+				013F4688FD12E6C0E6224D27 /* BlocksNoArgs.expected in Resources */,
+				ECEB9238667D91E9FFCF92E0 /* BlocksTyped.appscript in Resources */,
+				0E5CEC18F3EFCB9DE753A3A2 /* BlocksTyped.expected in Resources */,
+				44E0F2536C851E99D6060AB6 /* BlocksWithArgs.appscript in Resources */,
+				FA5B71E2E48FD15E3E39DCAB /* BlocksWithArgs.expected in Resources */,
+				8B00A02181A30766B48E8777 /* BridgeSupportParser.appscript in Resources */,
+				C8100E0AB9036782D3D44682 /* BridgeSupportParser.expected in Resources */,
+				74E4298D79D0CBF995169F2C /* Categories.appscript in Resources */,
+				327D151A352817DE986A5F4A /* Categories.expected in Resources */,
+				AE0B59AB39917766C994565F /* ClassMethods.appscript in Resources */,
+				811AB22AEAFDAC28D5A240EE /* ClassMethods.expected in Resources */,
+				87AE59200680BA991A812860 /* ClassProperties.appscript in Resources */,
+				15EF4211C4E58AE462A567FF /* ClassProperties.expected in Resources */,
+				A23164927FD11C97590F126D /* ConditionalFlow.appscript in Resources */,
+				80635601900CF35F25D8FA2A /* ConditionalFlow.expected in Resources */,
+				2C87BADD976B84AF54920A84 /* ConstantAccess.appscript in Resources */,
+				DB2B40C445591AF1B8F6B024 /* ConstantAccess.expected in Resources */,
+				E401E8BA7B5CC7F63E716F35 /* DictionaryLiterals.appscript in Resources */,
+				A5F98AF24CF6882C0A2F184E /* DictionaryLiterals.expected in Resources */,
+				2AA12515ECD739CAA0989A7B /* DoUntil.appscript in Resources */,
+				951F5BE74D93E57999F4BCE7 /* DoUntil.expected in Resources */,
+				BB35F1BE1F1E16CD553C420A /* DoWhile.appscript in Resources */,
+				0A148F894C73F91DD44500C6 /* DoWhile.expected in Resources */,
+				0157164950A790ED6F56CCCD /* FunctionWrapping.appscript in Resources */,
+				D634F3D7312D0BBFBA17B935 /* FunctionWrapping.expected in Resources */,
+				95FE3CB29578AC4FB22D0A24 /* GeometryFunctions.appscript in Resources */,
+				2E52CCB1B7BB62FDB5072BE1 /* GeometryFunctions.expected in Resources */,
+				32246A9A47904B4CC3876BDE /* ImplicitVars.appscript in Resources */,
+				8393B0BE7C1F33BE05924B42 /* ImplicitVars.expected in Resources */,
+				6C772B11957376E3CFE6CACF /* Inheritance.appscript in Resources */,
+				6D56E28BF9C625444826F979 /* Inheritance.expected in Resources */,
+				727E642094C32796A41ABD5B /* LogicalOperators.appscript in Resources */,
+				EE062B378EB900C78875FBE3 /* LogicalOperators.expected in Resources */,
+				EEC43732EE07A8431B9C05D9 /* MessageSends.appscript in Resources */,
+				77F4CA95A919389ED5BAD4C2 /* MessageSends.expected in Resources */,
+				C15FE88ECF08269CEF8A19BF /* MultiClass.appscript in Resources */,
+				929BD14ECEAD828A22999C51 /* MultiClass.expected in Resources */,
+				C640597D5603A830CCE3EB1D /* NilTesting.appscript in Resources */,
+				A2CCDDCC332BF5358ADA823A /* NilTesting.expected in Resources */,
+				D07404B4D8BED030172DFC36 /* NumberLiterals.appscript in Resources */,
+				59E557673B6AD7FE8C7E18E4 /* NumberLiterals.expected in Resources */,
+				F0441F9DFF984172614DB186 /* OutError.appscript in Resources */,
+				B7DF1F02D5F1E875E9E8165E /* OutError.expected in Resources */,
+				B91B28BC775765555E0D989C /* OutParameters.appscript in Resources */,
+				38B310FDC27F11ABE8D23F35 /* OutParameters.expected in Resources */,
+				DAD61B84AEDCC5A057FFFD4C /* ProtocolLookup.appscript in Resources */,
+				C8A25F00308AD8B2E5080F27 /* ProtocolLookup.expected in Resources */,
+				E041A8BB2C747C12FC8BDA27 /* ReturnValues.appscript in Resources */,
+				FB6FB0F21DFEE649F5D6D9DD /* ReturnValues.expected in Resources */,
+				A77F3BA6B45C03E43205B9A9 /* StringEscapes.appscript in Resources */,
+				93BD364A947E1F8209CBD48C /* StringEscapes.expected in Resources */,
+				0A50E9F71769F56E9EA04BC8 /* StringLiterals.appscript in Resources */,
+				F8FBFBED470E1726430722AD /* StringLiterals.expected in Resources */,
+				060682929A35315C21D3247A /* StructArguments.appscript in Resources */,
+				405ED75D35CFBBFFB01869F7 /* StructArguments.expected in Resources */,
+				2FD8DA6DC9A3ED56FB494D27 /* Super.appscript in Resources */,
+				F3BD6CC9EAC2B5E62EEE7EC3 /* Super.expected in Resources */,
+				C09D420B195C045F86DAC3F1 /* UnaryMinus.appscript in Resources */,
+				0E41AB15ED9822FB6E362485 /* UnaryMinus.expected in Resources */,
+				E7911007F18A6D9FCE023C0B /* Variables.appscript in Resources */,
+				AF7FF80B60A65A47E4E9222D /* Variables.expected in Resources */,
+				4B13027AB190AEC22E6A9282 /* TestBridgeSupport.bridgesupport in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		980EB9FF2F5F35DD0023077B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -448,7 +846,86 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		8DE65B9D95D5EB66319C4321 /* Generate BridgeSupport */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/tree_shake_bridgesupport.py",
+				"$(SRCROOT)/AppScriptHarnessiOS/BridgeSupport/CoreGraphics.bridgesupport",
+				"$(TARGET_TEMP_DIR)/BridgeSupport",
+				"$(SDKROOT)/System/Library/Frameworks",
+				/System/Library/Frameworks,
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/ASTestCase.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/ASTestResult.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/ASTestRunner.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/Arithmetic.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/ArrayLiterals.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/BlockCapture.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/BlockSelf.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/BlocksNoArgs.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/BlocksTyped.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/BlocksWithArgs.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/BridgeSupportParser.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/Categories.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/ClassMethods.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/ClassProperties.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/ConditionalFlow.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/ConstantAccess.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/DictionaryLiterals.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/DoUntil.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/DoWhile.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/FunctionWrapping.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/GeometryFunctions.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/ImplicitVars.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/Inheritance.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/LogicalOperators.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/MessageSends.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/MultiClass.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/NilTesting.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/NumberLiterals.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/OutError.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/OutParameters.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/ProtocolLookup.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/ReturnValues.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/StringEscapes.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/StringLiterals.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/StructArguments.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/Super.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/UnaryMinus.appscript",
+				"$(SRCROOT)/AppScriptHarnessiOS/Scripts/Variables.appscript",
+			);
+			name = "Generate BridgeSupport";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_TEMP_DIR)/BridgeSupport/Foundation.bridgesupport",
+				"$(TARGET_TEMP_DIR)/BridgeSupport/UIKit.bridgesupport",
+				"$(TARGET_BUILD_DIR)/$(PRODUCT_NAME).app/Foundation.bridgesupport",
+				"$(TARGET_BUILD_DIR)/$(PRODUCT_NAME).app/UIKit.bridgesupport",
+				"$(TARGET_BUILD_DIR)/$(PRODUCT_NAME).app/CoreGraphics.bridgesupport",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "set -e\n\nPYTHON=$(xcrun --find python3)\nGEN_BRIDGE_METADATA=$(xcrun --find gen_bridge_metadata)\nIOS_SDK=$(xcrun --sdk \"$PLATFORM_NAME\" --show-sdk-path)\nBRIDGE_SUPPORT_DIR=\"$TARGET_TEMP_DIR/BridgeSupport\"\nAPP_DIR=\"$TARGET_BUILD_DIR/$PRODUCT_NAME.app\"\n\nmkdir -p \"$BRIDGE_SUPPORT_DIR\" \"$APP_DIR\"\n\nfor FRAMEWORK in Foundation UIKit; do\n    \"$GEN_BRIDGE_METADATA\" -f \"$FRAMEWORK\" --arm64e \\\n        -c \"-isysroot $IOS_SDK\" \\\n        -o \"$BRIDGE_SUPPORT_DIR/$FRAMEWORK.bridgesupport\" \\\n        \"$IOS_SDK/System/Library/Frameworks/$FRAMEWORK.framework/Headers/$FRAMEWORK.h\"\ndone\n\n\"$PYTHON\" \"$SRCROOT/tree_shake_bridgesupport.py\" \\\n    --output-dir \"$APP_DIR\" \\\n    --search-path \"$BRIDGE_SUPPORT_DIR\" \\\n    --search-path \"$SRCROOT/AppScriptHarnessiOS/BridgeSupport\" \\\n    --search-path /System/Library/Frameworks \\\n    --scripts \"$SRCROOT\"/AppScriptHarnessiOS/Scripts/*.appscript\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
+		70C308E897D61BC36B673DEB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				89C5551755103348A8693EDC /* main.m in Sources */,
+				E164AE696F03E33CCB60177D /* ASiOSAppDelegate.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		980EB9FD2F5F35DD0023077B /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -506,9 +983,41 @@
 			target = 980EBA002F5F35DD0023077B /* AppScript */;
 			targetProxy = 98ACC1E52F5F369A0063EA86 /* PBXContainerItemProxy */;
 		};
+		CAFD24AACCC4E568BB96C959 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = AppScript;
+			target = 980EBA002F5F35DD0023077B /* AppScript */;
+			targetProxy = C5052AF2337DF43340814A66 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		8B5056421AA126502466BAC0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = Q325DV22MX;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AppScriptHarnessiOS/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.chironcodex.AppScriptHarnessiOS;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		980EBA132F5F35DD0023077B /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -897,9 +1406,43 @@
 			};
 			name = Release;
 		};
+		D691CC9C7B5189690B87E33A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = Q325DV22MX;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AppScriptHarnessiOS/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.chironcodex.AppScriptHarnessiOS;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		0092F7FDCEF666AD81199D47 /* Build configuration list for PBXNativeTarget "AppScriptHarnessiOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8B5056421AA126502466BAC0 /* Release */,
+				D691CC9C7B5189690B87E33A /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		980EB9FB2F5F35DD0023077B /* Build configuration list for PBXProject "AppScript" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

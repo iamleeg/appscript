@@ -19,9 +19,11 @@
 @class GeometryFunctionsTest : ASTestCase
 
 - runTests {
-    id rect = [ASFoundation NSMakeRect:10 :20 :300 :400]
-    id size = [ASFoundation NSMakeSize:50 :75]
-    id zero = [ASFoundation NSZeroRect]
+    // iOS exports these geometry functions and constants; the NSMake*/
+    // NSZeroRect equivalents are inline-only or unavailable on iOS.
+    id rect = [ASUIKit CGRectFromString:@"{{10, 20}, {300, 400}}"]
+    id size = [ASUIKit CGSizeFromString:@"{50, 75}"]
+    id zero = [ASCoreGraphics CGRectZero]
 
     id result = [NSMutableArray array]
     [result addObject:rect]

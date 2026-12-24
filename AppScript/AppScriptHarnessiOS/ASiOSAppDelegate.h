@@ -20,7 +20,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface ASiOSAppDelegate : UIResponder <UIApplicationDelegate>
+@interface ASiOSAppDelegate : UIResponder <UIApplicationDelegate, UIWindowSceneDelegate>
 
 @property (nonatomic, strong) UIWindow *window;
 

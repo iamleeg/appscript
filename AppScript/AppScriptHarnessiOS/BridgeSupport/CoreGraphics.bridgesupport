@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<signatures version="1.0">
+    <struct name="CGPoint" type64="{CGPoint=&quot;x&quot;d&quot;y&quot;d}" />
+    <struct name="CGSize" type64="{CGSize=&quot;width&quot;d&quot;height&quot;d}" />
+    <struct name="CGRect" type64="{CGRect=&quot;origin&quot;{CGPoint}&quot;size&quot;{CGSize}}" />
+    <constant name="CGRectZero" type64="{CGRect={CGPoint=dd}{CGSize=dd}}" />
+    <function name="CGRectInset">
+        <arg type64="{CGRect={CGPoint=dd}{CGSize=dd}}" />
+        <arg type64="d" />
+        <arg type64="d" />
+        <retval type64="{CGRect={CGPoint=dd}{CGSize=dd}}" />
+    </function>
+</signatures>

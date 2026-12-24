@@ -19,14 +19,15 @@
 @class StructArgumentsTest : ASTestCase
 
 - runTests {
-    id range = [ASFoundation NSMakeRange: 6 : 5]
+    // Use exported iOS functions; NSMakeRange and NSMakeRect are inline-only.
+    id range = [ASFoundation NSRangeFromString:@"{6, 5}"]
     id loc = [range location]
     id len = [range length]
     id sub = [@"hello world" substringWithRange: range]
     id rangeStr = [ASFoundation NSStringFromRange: range]
 
-    id rect = [ASFoundation NSMakeRect: 0 : 0 : 100 : 80]
-    id inset = [ASFoundation NSInsetRect: rect : 10 : 5]
+    id rect = [ASUIKit CGRectFromString:@"{{0, 0}, {100, 80}}"]
+    id inset = [ASCoreGraphics CGRectInset: rect : 10 : 5]
     id insetWidth = [[inset size] width]
 
     id result = [NSMutableArray array]
